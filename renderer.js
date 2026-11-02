@@ -2799,6 +2799,14 @@ function toHex([r, g, b]) {
 
 // ACEテーマのCSSから実際の色を読み取ってアプリの配色を導出
 function deriveThemeColors(cssClass, isDark) {
+  // ACE はテーマCSSの挿入をエディタ描画時まで遅延させる（キューに積む）ため、
+  // エディタ未生成の起動直後に測定すると色が取れない。先にキューを流す。
+  try {
+    ace.require('ace/lib/dom').useStrictCSP(false);
+  } catch (e) {
+    // 旧バージョンの ACE では未対応。その場合は何もしない
+  }
+
   const probe = document.createElement('div');
   probe.className = `${cssClass} ace_editor`;
   probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;';
