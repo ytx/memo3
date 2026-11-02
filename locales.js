@@ -30,6 +30,8 @@
       'status.words': 'Words: {n}',
       'status.chars': 'Chars: {n}',
       'status.selection': '選択: {lines}行 / {chars}文字',
+      'status.keybinding': 'キーバインド: {name}',
+      'status.keybindingTitle': '現在のキーバインド（設定で変更できます）',
 
       // --- 設定ダイアログ ---
       'settings.title': '設定',
@@ -237,6 +239,8 @@
       'status.words': 'Words: {n}',
       'status.chars': 'Chars: {n}',
       'status.selection': 'Selection: {lines} lines / {chars} chars',
+      'status.keybinding': 'Keybinding: {name}',
+      'status.keybindingTitle': 'Current keybinding (change it in Settings)',
 
       'settings.title': 'Settings',
       'settings.tab.editor': 'Editor',

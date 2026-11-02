@@ -1562,6 +1562,7 @@ function applyLanguage(lang) {
   updateCurrentFilePath();
   updateRootFolderPath();
   updateWordCount();
+  updateKeybindingStatus();
   loadWorkspaces();
   if (typeof renderTagList === 'function') renderTagList();
   displayFiles();
@@ -2494,8 +2495,20 @@ function showStatus(message) {
   const statusText = document.getElementById('status-text');
   statusText.textContent = message;
   setTimeout(() => {
-    statusText.textContent = 'Ready';
+    statusText.textContent = t('status.ready');
   }, 2000);
+}
+
+// ステータスバーに現在のキーバインド名を表示
+function updateKeybindingStatus() {
+  const names = {
+    'ace/keyboard/vim': 'Vim',
+    'ace/keyboard/emacs': 'Emacs',
+    'ace/keyboard/sublime': 'Sublime',
+    'ace/keyboard/vscode': 'VSCode'
+  };
+  const name = names[settings.keybinding] || t('settings.keybinding.default');
+  document.getElementById('keybinding-name').textContent = t('status.keybinding', { name });
 }
 
 // 設定ダイアログの表示
@@ -3025,6 +3038,7 @@ async function saveSettings() {
   
   // アプリ全体のテーマを更新
   updateAppTheme(currentTheme);
+  updateKeybindingStatus();
   
   // 設定を保存
   await window.api.saveSettings(settings);
@@ -3150,6 +3164,7 @@ async function init() {
   settings.language = I18N.normalizeLanguage(settings.language) || 'ja';
   I18N.setLanguage(settings.language);
   I18N.applyToDocument(document);
+  updateKeybindingStatus();
 
   // lineHeightを初期化（既存設定に無い場合）
   if (!settings.lineHeight) {
