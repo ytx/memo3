@@ -60,6 +60,7 @@
       "main.js",
       "preload.js",
       "renderer.js",
+      "locales.js",
       "preview-renderer.js",
       "index.html",
       "preview.html",
