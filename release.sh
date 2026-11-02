@@ -117,17 +117,51 @@ if [ "$DMG_COUNT" -eq 0 ] && [ "$EXE_COUNT" -eq 0 ]; then
   exit 1
 fi
 
-# index.html の生成
-echo -e "${BLUE}Generating index.html...${NC}"
+# index.html / index-en.html の生成
+echo -e "${BLUE}Generating index.html and index-en.html...${NC}"
 
 # ファイル情報を収集
 DMG_FILES=(dist/*.dmg)
 EXE_FILES=(dist/*.exe)
 
-# HTMLヘッダー生成
-cat > dist/index.html << EOF
+# ダウンロードページを生成する
+#   $1: 言語 (ja | en)
+#   $2: 出力ファイル
+generate_index_html() {
+  local LANG_CODE="$1"
+  local OUT="$2"
+
+  # 言語ごとの文言
+  local T_DESC T_LANG_LINK T_LANG_LINK_HREF T_NO_MAC T_NO_WIN
+  local T_NOTICE_TITLE T_NOTICE_INTRO T_NOTICE_STEP1 T_NOTICE_STEP2 T_NOTICE_OUTRO
+  if [ "$LANG_CODE" = "en" ]; then
+    T_DESC="A markdown memo application built with Electron"
+    T_LANG_LINK="日本語"
+    T_LANG_LINK_HREF="index.html"
+    T_NO_MAC="No macOS builds available"
+    T_NO_WIN="No Windows builds available"
+    T_NOTICE_TITLE="If macOS says the app \"is damaged and can't be opened\""
+    T_NOTICE_INTRO="This app is not notarized by Apple, so macOS Gatekeeper may block the first launch. The file itself is not damaged. Use one of the following to open it."
+    T_NOTICE_STEP1="After moving memo3 to the <code>Applications</code> folder, run the following in Terminal, then open the app as usual<br><code>xattr -cr /Applications/memo3.app</code>"
+    T_NOTICE_STEP2="If you see \"cannot verify the developer\", open System Settings → Privacy &amp; Security and click \"Open Anyway\" at the bottom (on macOS 14 or earlier, right-click the app in Finder → \"Open\" also works)"
+    T_NOTICE_OUTRO="Once it has launched successfully, it opens normally by double-clicking from then on."
+  else
+    T_DESC="Electronベースのマークダウンメモアプリケーション"
+    T_LANG_LINK="English"
+    T_LANG_LINK_HREF="index-en.html"
+    T_NO_MAC="macOS 版はありません"
+    T_NO_WIN="Windows 版はありません"
+    T_NOTICE_TITLE="「壊れているため開けません」と表示される場合"
+    T_NOTICE_INTRO="このアプリは Apple の公証（notarization）を受けていないため、macOS の Gatekeeper が初回起動をブロックすることがあります。ファイル自体は壊れていません。次のいずれかの方法で起動できます。"
+    T_NOTICE_STEP1="memo3 を <code>アプリケーション</code> フォルダに入れたあと、ターミナルで次のコマンドを実行してから通常どおり開く<br><code>xattr -cr /Applications/memo3.app</code>"
+    T_NOTICE_STEP2="「開発元を確認できません」と表示される場合は、システム設定 →「プライバシーとセキュリティ」を開き、一番下の「このまま開く」を押す（macOS 14 以前は Finder で右クリック →「開く」でも可）"
+    T_NOTICE_OUTRO="一度起動できれば、次回以降は通常どおりダブルクリックで開けます。"
+  fi
+
+  # HTMLヘッダー生成
+  cat > "$OUT" << EOF
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="${LANG_CODE}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -249,6 +283,18 @@ cat > dist/index.html << EOF
     .footer a:hover {
       text-decoration: underline;
     }
+    .lang-switch {
+      text-align: right;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .lang-switch a {
+      color: #667eea;
+      text-decoration: none;
+    }
+    .lang-switch a:hover {
+      text-decoration: underline;
+    }
     .notice {
       margin-top: 12px;
       padding: 14px 16px;
@@ -278,28 +324,30 @@ cat > dist/index.html << EOF
 </head>
 <body>
   <div class="container">
+    <div class="lang-switch"><a href="${T_LANG_LINK_HREF}">${T_LANG_LINK}</a></div>
     <h1>memo3</h1>
     <div class="version">Version ${NEW_VERSION}</div>
     <div class="description">
-      Electronベースのマークダウンメモアプリケーション
+      ${T_DESC}
     </div>
 
     <div class="downloads">
 EOF
 
-# macOS セクション生成
-if [ "$DMG_COUNT" -gt 0 ]; then
-  cat >> dist/index.html << 'EOF'
+  # macOS セクション生成
+  if [ "$DMG_COUNT" -gt 0 ]; then
+    cat >> "$OUT" << 'EOF'
       <div class="platform">
         <h2>🍎 macOS</h2>
         <div class="file-list">
 EOF
 
-  for dmg in "${DMG_FILES[@]}"; do
-    if [ -f "$dmg" ]; then
-      FILENAME=$(basename "$dmg")
-      FILESIZE=$(du -h "$dmg" | cut -f1)
-      cat >> dist/index.html << EOF
+    local dmg FILENAME FILESIZE
+    for dmg in "${DMG_FILES[@]}"; do
+      if [ -f "$dmg" ]; then
+        FILENAME=$(basename "$dmg")
+        FILESIZE=$(du -h "$dmg" | cut -f1)
+        cat >> "$OUT" << EOF
           <a href="${FILENAME}" class="download-link">
             <span class="download-icon">📦</span>
             <div class="download-info">
@@ -308,44 +356,45 @@ EOF
             </div>
           </a>
 EOF
-    fi
-  done
+      fi
+    done
 
-  cat >> dist/index.html << 'EOF'
+    cat >> "$OUT" << EOF
         </div>
         <div class="notice">
-          <strong>「壊れているため開けません」と表示される場合</strong>
-          このアプリは Apple の公証（notarization）を受けていないため、macOS の Gatekeeper が初回起動をブロックすることがあります。ファイル自体は壊れていません。次のいずれかの方法で起動できます。
+          <strong>${T_NOTICE_TITLE}</strong>
+          ${T_NOTICE_INTRO}
           <ol>
-            <li>memo3 を <code>アプリケーション</code> フォルダに入れたあと、ターミナルで次のコマンドを実行してから通常どおり開く<br><code>xattr -cr /Applications/memo3.app</code></li>
-            <li>「開発元を確認できません」と表示される場合は、システム設定 →「プライバシーとセキュリティ」を開き、一番下の「このまま開く」を押す（macOS 14 以前は Finder で右クリック →「開く」でも可）</li>
+            <li>${T_NOTICE_STEP1}</li>
+            <li>${T_NOTICE_STEP2}</li>
           </ol>
-          一度起動できれば、次回以降は通常どおりダブルクリックで開けます。
+          ${T_NOTICE_OUTRO}
         </div>
       </div>
 EOF
-else
-  cat >> dist/index.html << 'EOF'
+  else
+    cat >> "$OUT" << EOF
       <div class="platform">
         <h2>🍎 macOS</h2>
-        <div class="no-files">No macOS builds available</div>
+        <div class="no-files">${T_NO_MAC}</div>
       </div>
 EOF
-fi
+  fi
 
-# Windows セクション生成
-if [ "$EXE_COUNT" -gt 0 ]; then
-  cat >> dist/index.html << 'EOF'
+  # Windows セクション生成
+  if [ "$EXE_COUNT" -gt 0 ]; then
+    cat >> "$OUT" << 'EOF'
       <div class="platform">
         <h2>🪟 Windows</h2>
         <div class="file-list">
 EOF
 
-  for exe in "${EXE_FILES[@]}"; do
-    if [ -f "$exe" ]; then
-      FILENAME=$(basename "$exe")
-      FILESIZE=$(du -h "$exe" | cut -f1)
-      cat >> dist/index.html << EOF
+    local exe
+    for exe in "${EXE_FILES[@]}"; do
+      if [ -f "$exe" ]; then
+        FILENAME=$(basename "$exe")
+        FILESIZE=$(du -h "$exe" | cut -f1)
+        cat >> "$OUT" << EOF
           <a href="${FILENAME}" class="download-link">
             <span class="download-icon">📦</span>
             <div class="download-info">
@@ -354,24 +403,24 @@ EOF
             </div>
           </a>
 EOF
-    fi
-  done
+      fi
+    done
 
-  cat >> dist/index.html << 'EOF'
+    cat >> "$OUT" << 'EOF'
         </div>
       </div>
 EOF
-else
-  cat >> dist/index.html << 'EOF'
+  else
+    cat >> "$OUT" << EOF
       <div class="platform">
         <h2>🪟 Windows</h2>
-        <div class="no-files">No Windows builds available</div>
+        <div class="no-files">${T_NO_WIN}</div>
       </div>
 EOF
-fi
+  fi
 
-# HTMLフッター生成
-cat >> dist/index.html << 'EOF'
+  # HTMLフッター生成
+  cat >> "$OUT" << 'EOF'
     </div>
 
     <div class="footer">
@@ -381,8 +430,12 @@ cat >> dist/index.html << 'EOF'
 </body>
 </html>
 EOF
+}
 
-echo -e "${GREEN}index.html generated.${NC}\n"
+generate_index_html ja dist/index.html
+generate_index_html en dist/index-en.html
+
+echo -e "${GREEN}index.html and index-en.html generated.${NC}\n"
 
 # アップロード
 echo -e "${BLUE}Uploading to lolipop3:web/xpenguin.biz/memo3/${NC}"
@@ -399,9 +452,9 @@ if [ "$EXE_COUNT" -gt 0 ]; then
   scp dist/*.exe lolipop3:web/xpenguin.biz/memo3/
 fi
 
-# index.html をアップロード（最後にindex.htmlを更新）
-echo "Uploading index.html..."
-scp dist/index.html lolipop3:web/xpenguin.biz/memo3/
+# index.html / index-en.html をアップロード（最後にページを更新）
+echo "Uploading index.html and index-en.html..."
+scp dist/index.html dist/index-en.html lolipop3:web/xpenguin.biz/memo3/
 
 echo -e "\n${GREEN}=== Release completed successfully! ===${NC}"
 echo -e "Version: ${GREEN}${NEW_VERSION}${NC}"

@@ -28,16 +28,16 @@
       <div class="search-container">
         <div class="search-box">
           <span class="material-symbols-outlined search-icon">search</span>
-          <input type="text" id="search-input" placeholder="ファイル名・本文検索...">
-          <button id="clear-search-btn" class="btn-clear" title="検索をクリア">×</button>
+          <input type="text" id="search-input" data-i18n-placeholder="search.placeholder" placeholder="ファイル名・本文検索...">
+          <button id="clear-search-btn" class="btn-clear" data-i18n-title="search.clear" title="検索をクリア">×</button>
         </div>
-        <button id="toggle-tags-btn" class="btn-toggle-tags" title="タグフィルター"><span class="material-symbols-outlined">sell</span></button>
+        <button id="toggle-tags-btn" class="btn-toggle-tags" data-i18n-title="tagFilter.button" title="タグフィルター"><span class="material-symbols-outlined">sell</span></button>
       </div>
 
       <div class="tag-filter" id="tag-filter" style="display: none;">
         <div class="tag-filter-header">
-          <span>タグフィルター</span>
-          <button id="clear-tag-filter-btn" class="btn-clear-filter" title="フィルターをクリア">クリア</button>
+          <span data-i18n="tagFilter.title">タグフィルター</span>
+          <button id="clear-tag-filter-btn" class="btn-clear-filter" data-i18n-title="tagFilter.clearTitle" data-i18n="tagFilter.clear" title="フィルターをクリア">クリア</button>
         </div>
         <div class="tag-list" id="tag-list">
           <!-- タグリストが動的に追加される -->
@@ -58,7 +58,7 @@
         <button class="preset-btn preset-empty" data-preset-index="1">+</button>
         <button class="preset-btn preset-empty" data-preset-index="2">+</button>
         <button class="preset-btn preset-empty" data-preset-index="3">+</button>
-        <button id="clear-all-search-btn" class="preset-clear-btn" title="検索条件をクリア">×</button>
+        <button id="clear-all-search-btn" class="preset-clear-btn" data-i18n-title="preset.clearAll" title="検索条件をクリア">×</button>
       </div>
     </div>
 
@@ -66,35 +66,38 @@
     <div class="editor-container">
       <div class="editor-header">
         <div class="file-info">
-          <div class="folder-path" id="root-folder-path">フォルダを選択してください</div>
+          <div class="folder-path" id="root-folder-path" data-i18n="folder.select">フォルダを選択してください</div>
           <div class="file-path-container">
             <div class="file-path" id="current-file-path">ファイルが選択されていません</div>
             <div class="file-tags-display" id="file-tags-display"></div>
-            <button id="edit-file-tags-btn" class="btn-icon-small" title="タグを編集" style="display: none;">
+            <button id="edit-file-tags-btn" class="btn-icon-small" data-i18n-title="file.editTags" title="タグを編集" style="display: none;">
               <span class="material-symbols-outlined">sell</span>
             </button>
           </div>
         </div>
         <div class="editor-actions">
-          <button id="preview-btn" class="btn-icon btn-flat" title="プレビュー">
+          <button id="preview-btn" class="btn-icon btn-flat" data-i18n-title="btn.preview" title="プレビュー">
             <span class="material-symbols-outlined">preview</span>
           </button>
-          <button id="theme-toggle-btn" class="btn-icon btn-flat" title="テーマ切り替え">
+          <button id="language-toggle-btn" class="btn-icon btn-flat" data-i18n-title="btn.language" title="言語切り替え (日本語 / English)">
+            <span class="material-symbols-outlined">translate</span>
+          </button>
+          <button id="theme-toggle-btn" class="btn-icon btn-flat" data-i18n-title="btn.themeToggle" title="テーマ切り替え">
             <span class="material-symbols-outlined">routine</span>
           </button>
-          <button id="toggle-whitespace-btn" class="btn-icon" title="空白文字の表示/非表示">
+          <button id="toggle-whitespace-btn" class="btn-icon" data-i18n-title="btn.whitespace" title="空白文字の表示/非表示">
             <span class="material-symbols-outlined">space_bar</span>
           </button>
-          <button id="font-decrease-btn" class="btn-icon" title="フォントサイズを小さく">
+          <button id="font-decrease-btn" class="btn-icon" data-i18n-title="btn.fontDecrease" title="フォントサイズを小さく">
             <span class="material-symbols-outlined">text_decrease</span>
           </button>
-          <button id="font-increase-btn" class="btn-icon" title="フォントサイズを大きく">
+          <button id="font-increase-btn" class="btn-icon" data-i18n-title="btn.fontIncrease" title="フォントサイズを大きく">
             <span class="material-symbols-outlined">text_increase</span>
           </button>
-          <button id="settings-btn" class="btn-icon btn-flat" title="設定">
+          <button id="settings-btn" class="btn-icon btn-flat" data-i18n-title="btn.settings" title="設定">
             <span class="material-symbols-outlined">settings</span>
           </button>
-          <button id="update-btn" class="btn-icon btn-flat" title="新しいバージョンが利用可能です" style="display: none;">
+          <button id="update-btn" class="btn-icon btn-flat" data-i18n-title="btn.update" title="新しいバージョンが利用可能です" style="display: none;">
             <span class="material-symbols-outlined" style="color: #ff4444;">browser_updated</span>
           </button>
         </div>
@@ -102,13 +105,13 @@
       
       <!-- タブバー -->
       <div class="tab-bar" id="tab-bar">
-        <button id="tab-scroll-left" class="tab-scroll-btn" title="左へスクロール">‹</button>
+        <button id="tab-scroll-left" class="tab-scroll-btn" data-i18n-title="tab.scrollLeft" title="左へスクロール">‹</button>
         <div class="tab-list" id="tab-list">
           <!-- タブがここに動的に追加される -->
         </div>
-        <button id="tab-scroll-right" class="tab-scroll-btn" title="右へスクロール">›</button>
+        <button id="tab-scroll-right" class="tab-scroll-btn" data-i18n-title="tab.scrollRight" title="右へスクロール">›</button>
         <div class="tab-actions">
-          <button id="new-tab-btn" class="btn-tab" title="新しいメモを作成">+</button>
+          <button id="new-tab-btn" class="btn-tab" data-i18n-title="tab.new" title="新しいメモを作成">+</button>
         </div>
       </div>
       
@@ -116,9 +119,9 @@
       <div class="editor-workspace" id="editor-workspace">
         <!-- エディタがここに動的に追加される -->
         <div class="editor-empty-state" id="editor-empty-state">
-          <button id="empty-state-new-btn" class="btn-empty-state" title="新しいメモを作成">
+          <button id="empty-state-new-btn" class="btn-empty-state" data-i18n-title="empty.new" title="新しいメモを作成">
             <span class="empty-state-icon">+</span>
-            <span class="empty-state-text">新しいメモを作成</span>
+            <span class="empty-state-text" data-i18n="empty.new">新しいメモを作成</span>
           </button>
         </div>
       </div>
@@ -135,12 +138,12 @@
   <!-- 設定ダイアログ -->
   <div id="settings-dialog" class="dialog hidden">
     <div class="dialog-content settings-dialog-content">
-      <h2>設定</h2>
+      <h2 data-i18n="settings.title">設定</h2>
 
       <!-- タブナビゲーション -->
       <div class="settings-tabs">
-        <button class="settings-tab active" data-tab="editor">エディタ</button>
-        <button class="settings-tab" data-tab="tags">タグ</button>
+        <button class="settings-tab active" data-tab="editor" data-i18n="settings.tab.editor">エディタ</button>
+        <button class="settings-tab" data-tab="tags" data-i18n="settings.tab.tags">タグ</button>
         <button class="settings-tab" data-tab="about">About</button>
       </div>
 
@@ -149,9 +152,9 @@
         <!-- エディタタブ -->
         <div id="settings-tab-editor" class="settings-tab-pane active">
           <div class="settings-group">
-            <label for="keybinding-select">キーバインド:</label>
+            <label for="keybinding-select" data-i18n="settings.keybinding">キーバインド:</label>
             <select id="keybinding-select">
-              <option value="">標準</option>
+              <option value="" data-i18n="settings.keybinding.default">標準</option>
               <option value="ace/keyboard/vim">Vim</option>
               <option value="ace/keyboard/emacs">Emacs</option>
               <option value="ace/keyboard/sublime">Sublime</option>
@@ -160,52 +163,36 @@
           </div>
 
           <div class="settings-group">
-            <label for="theme-select">テーマ1:</label>
-            <select id="theme-select">
-              <option value="ace/theme/monokai">Monokai</option>
-              <option value="ace/theme/github">GitHub</option>
-              <option value="ace/theme/tomorrow">Tomorrow</option>
-              <option value="ace/theme/twilight">Twilight</option>
-              <option value="ace/theme/solarized_dark">Solarized Dark</option>
-              <option value="ace/theme/solarized_light">Solarized Light</option>
-              <option value="ace/theme/dracula">Dracula</option>
-            </select>
+            <label for="theme-select" data-i18n="settings.theme1">テーマ1 (Bright):</label>
+            <select id="theme-select"></select>
           </div>
 
           <div class="settings-group">
-            <label for="theme-preset2">テーマ2:</label>
-            <select id="theme-preset2">
-              <option value="ace/theme/monokai">Monokai</option>
-              <option value="ace/theme/github">GitHub</option>
-              <option value="ace/theme/tomorrow">Tomorrow</option>
-              <option value="ace/theme/twilight">Twilight</option>
-              <option value="ace/theme/solarized_dark">Solarized Dark</option>
-              <option value="ace/theme/solarized_light">Solarized Light</option>
-              <option value="ace/theme/dracula">Dracula</option>
-            </select>
+            <label for="theme-preset2" data-i18n="settings.theme2">テーマ2 (Dark):</label>
+            <select id="theme-preset2"></select>
           </div>
 
           <div class="settings-group">
-            <label for="font-size">フォントサイズ:</label>
+            <label for="font-size" data-i18n="settings.fontSize">フォントサイズ:</label>
             <input type="number" id="font-size" min="10" max="30" value="14">
           </div>
 
           <div class="settings-group">
-            <label for="line-height">行間:</label>
+            <label for="line-height" data-i18n="settings.lineHeight">行間:</label>
             <input type="number" id="line-height" min="1.0" max="2.5" step="0.1" value="1.5">
           </div>
 
           <div class="settings-group">
             <label>
               <input type="checkbox" id="word-wrap">
-              折り返し表示
+              <span data-i18n="settings.wordWrap">折り返し表示</span>
             </label>
           </div>
 
           <div class="settings-group">
             <label>
               <input type="checkbox" id="show-line-numbers">
-              行番号を表示
+              <span data-i18n="settings.showLineNumbers">行番号を表示</span>
             </label>
           </div>
         </div>
@@ -213,15 +200,15 @@
         <!-- タグタブ -->
         <div id="settings-tab-tags" class="settings-tab-pane">
           <div class="settings-group">
-            <label>タグ検索:</label>
+            <label data-i18n="settings.tagSearch">タグ検索:</label>
             <div class="tag-search-box">
-              <input type="text" id="settings-tag-search-input" placeholder="タグを検索... (Enterで新規作成)">
-              <button id="settings-tag-search-clear-btn" class="btn-clear" title="クリア">×</button>
+              <input type="text" id="settings-tag-search-input" data-i18n-placeholder="settings.tagSearch.placeholder" placeholder="タグを検索... (Enterで新規作成)">
+              <button id="settings-tag-search-clear-btn" class="btn-clear" data-i18n-title="settings.clear" title="クリア">×</button>
             </div>
           </div>
 
           <div class="settings-group">
-            <label>タグ一覧:</label>
+            <label data-i18n="settings.tagList">タグ一覧:</label>
             <div id="settings-tag-list" class="settings-tag-list">
               <!-- タグリストが表示される -->
             </div>
@@ -235,7 +222,7 @@
               memo3
             </div>
             <div style="font-size: 16px; color: var(--text-secondary-color); margin-bottom: 30px;">
-              バージョン <span id="about-version">読み込み中...</span>
+              <span data-i18n="about.version">バージョン</span> <span id="about-version">読み込み中...</span>
             </div>
           </div>
 
@@ -243,16 +230,16 @@
             <a href="#" id="about-github-link" style="display: flex; align-items: center; padding: 16px; margin-bottom: 12px; background: var(--sidebar-color); border-radius: 8px; text-decoration: none; color: var(--text-color); transition: all 0.2s;">
               <span class="material-symbols-outlined" style="font-size: 24px; margin-right: 16px; color: #007acc;">code</span>
               <div style="flex: 1;">
-                <div style="font-weight: 500; margin-bottom: 2px;">GitHub リポジトリ</div>
-                <div style="font-size: 12px; color: var(--text-secondary-color);">ソースコードを見る</div>
+                <div style="font-weight: 500; margin-bottom: 2px;" data-i18n="about.github">GitHub リポジトリ</div>
+                <div style="font-size: 12px; color: var(--text-secondary-color);" data-i18n="about.githubDesc">ソースコードを見る</div>
               </div>
             </a>
 
             <a href="#" id="about-download-link" style="display: flex; align-items: center; padding: 16px; margin-bottom: 12px; background: var(--sidebar-color); border-radius: 8px; text-decoration: none; color: var(--text-color); transition: all 0.2s;">
               <span class="material-symbols-outlined" style="font-size: 24px; margin-right: 16px; color: #007acc;">download</span>
               <div style="flex: 1;">
-                <div style="font-weight: 500; margin-bottom: 2px;">ダウンロードサイト</div>
-                <div style="font-size: 12px; color: var(--text-secondary-color);">最新版を入手</div>
+                <div style="font-weight: 500; margin-bottom: 2px;" data-i18n="about.download">ダウンロードサイト</div>
+                <div style="font-size: 12px; color: var(--text-secondary-color);" data-i18n="about.downloadDesc">最新版を入手</div>
               </div>
             </a>
 
@@ -260,7 +247,7 @@
               <span class="material-symbols-outlined" style="font-size: 24px; margin-right: 16px; color: #007acc;">coffee</span>
               <div style="flex: 1;">
                 <div style="font-weight: 500; margin-bottom: 2px;">Buy Me A Coffee</div>
-                <div style="font-size: 12px; color: var(--text-secondary-color);">開発を支援する</div>
+                <div style="font-size: 12px; color: var(--text-secondary-color);" data-i18n="about.coffeeDesc">開発を支援する</div>
               </div>
             </a>
           </div>
@@ -268,8 +255,8 @@
       </div>
 
       <div class="dialog-actions">
-        <button id="save-settings-btn" class="btn-primary">保存</button>
-        <button id="cancel-settings-btn" class="btn-secondary">キャンセル</button>
+        <button id="save-settings-btn" class="btn-primary" data-i18n="common.save">保存</button>
+        <button id="cancel-settings-btn" class="btn-secondary" data-i18n="common.cancel">キャンセル</button>
       </div>
     </div>
   </div>
@@ -279,8 +266,8 @@
     <div class="dialog-content tag-dialog-content">
       <!-- 検索/追加ボックス -->
       <div class="tag-search-box">
-        <input type="text" id="tag-search-input" placeholder="タグを検索または追加...">
-        <button id="tag-search-clear-btn" class="btn-clear" title="クリア">×</button>
+        <input type="text" id="tag-search-input" data-i18n-placeholder="tagDialog.placeholder" placeholder="タグを検索または追加...">
+        <button id="tag-search-clear-btn" class="btn-clear" data-i18n-title="tagDialog.clear" title="クリア">×</button>
       </div>
 
       <!-- タグ表示エリア -->
@@ -289,7 +276,7 @@
       </div>
 
       <div class="dialog-actions">
-        <button id="tag-dialog-close-btn" class="btn-primary">閉じる</button>
+        <button id="tag-dialog-close-btn" class="btn-primary" data-i18n="common.close">閉じる</button>
       </div>
     </div>
   </div>
@@ -297,35 +284,35 @@
   <!-- プリセット編集ダイアログ -->
   <div id="preset-dialog" class="dialog hidden">
     <div class="dialog-content preset-dialog-content">
-      <h3>プリセット編集</h3>
+      <h3 data-i18n="preset.title">プリセット編集</h3>
 
       <div class="dialog-field">
-        <label for="preset-title">タイトル (1-4文字):</label>
-        <input type="text" id="preset-title" maxlength="4" placeholder="例: 📝、TODO">
+        <label for="preset-title" data-i18n="preset.titleLabel">タイトル (1-4文字):</label>
+        <input type="text" id="preset-title" maxlength="4" data-i18n-placeholder="preset.titlePlaceholder" placeholder="例: 📝、TODO">
       </div>
 
       <div class="dialog-field">
-        <label>ボタンの色:</label>
+        <label data-i18n="preset.color">ボタンの色:</label>
         <div class="preset-color-palette" id="preset-color-palette">
           <!-- 16色のカラーボタンが動的に追加される -->
         </div>
       </div>
 
       <div class="dialog-field">
-        <label>検索条件:</label>
+        <label data-i18n="preset.conditions">検索条件:</label>
         <div class="preset-condition-display">
-          <div><strong>検索文字列:</strong> <span id="preset-search-text">(なし)</span></div>
-          <div><strong>タグ:</strong> <span id="preset-tags">(なし)</span></div>
+          <div><strong data-i18n="preset.searchText">検索文字列:</strong> <span id="preset-search-text">(なし)</span></div>
+          <div><strong data-i18n="preset.tags">タグ:</strong> <span id="preset-tags">(なし)</span></div>
         </div>
-        <button id="assign-current-condition-btn" class="btn-secondary" style="margin-top: 8px; width: 100%;">
+        <button id="assign-current-condition-btn" class="btn-secondary" style="margin-top: 8px; width: 100%;" data-i18n="preset.assignCurrent">
           現在の検索条件を割り当てる
         </button>
       </div>
 
       <div class="dialog-actions">
-        <button id="preset-save-btn" class="btn-primary">保存</button>
-        <button id="preset-delete-btn" class="btn-danger">削除</button>
-        <button id="preset-cancel-btn" class="btn-secondary">キャンセル</button>
+        <button id="preset-save-btn" class="btn-primary" data-i18n="common.save">保存</button>
+        <button id="preset-delete-btn" class="btn-danger" data-i18n="common.delete">削除</button>
+        <button id="preset-cancel-btn" class="btn-secondary" data-i18n="common.cancel">キャンセル</button>
       </div>
     </div>
   </div>
@@ -333,23 +320,23 @@
   <!-- タグ編集ダイアログ -->
   <div id="edit-tag-dialog" class="dialog hidden">
     <div class="dialog-content">
-      <h2>タグを編集</h2>
+      <h2 data-i18n="tagEdit.title">タグを編集</h2>
       <div class="settings-group">
-        <label for="edit-tag-name-input">タグ名:</label>
-        <input type="text" id="edit-tag-name-input" placeholder="タグ名">
+        <label for="edit-tag-name-input" data-i18n="tagEdit.name">タグ名:</label>
+        <input type="text" id="edit-tag-name-input" data-i18n-placeholder="tagEdit.namePlaceholder" placeholder="タグ名">
       </div>
       <div class="settings-group">
-        <label for="edit-tag-color-palette">色:</label>
+        <label for="edit-tag-color-palette" data-i18n="tagEdit.color">色:</label>
         <div style="display: flex; gap: 10px; align-items: flex-start;">
           <div id="edit-tag-color-palette" class="color-palette">
             <!-- 色パレットが動的に追加される -->
           </div>
-          <div id="edit-tag-color-preview" style="padding: 6px 14px; border-radius: 12px; color: white; font-size: 13px; flex-shrink: 0;">プレビュー</div>
+          <div id="edit-tag-color-preview" style="padding: 6px 14px; border-radius: 12px; color: white; font-size: 13px; flex-shrink: 0;" data-i18n="tagEdit.preview">プレビュー</div>
         </div>
       </div>
       <div class="dialog-actions">
-        <button id="edit-tag-save-btn" class="btn-primary">保存</button>
-        <button id="edit-tag-cancel-btn" class="btn-secondary">キャンセル</button>
+        <button id="edit-tag-save-btn" class="btn-primary" data-i18n="common.save">保存</button>
+        <button id="edit-tag-cancel-btn" class="btn-secondary" data-i18n="common.cancel">キャンセル</button>
       </div>
     </div>
   </div>
@@ -357,16 +344,16 @@
   <!-- 表編集ダイアログ -->
   <div id="table-editor-dialog" class="dialog hidden">
     <div class="dialog-content table-editor-content">
-      <h2>表を編集</h2>
+      <h2 data-i18n="table.title">表を編集</h2>
 
       <!-- ツールバー -->
       <div class="table-toolbar">
-        <button id="table-add-row-above" class="btn-secondary">+行(上)</button>
-        <button id="table-add-row-below" class="btn-secondary">+行(下)</button>
-        <button id="table-delete-row" class="btn-secondary">行削除</button>
-        <button id="table-add-col-left" class="btn-secondary">+列(左)</button>
-        <button id="table-add-col-right" class="btn-secondary">+列(右)</button>
-        <button id="table-delete-col" class="btn-secondary">列削除</button>
+        <button id="table-add-row-above" class="btn-secondary" data-i18n="table.addRowAbove">+行(上)</button>
+        <button id="table-add-row-below" class="btn-secondary" data-i18n="table.addRowBelow">+行(下)</button>
+        <button id="table-delete-row" class="btn-secondary" data-i18n="table.deleteRow">行削除</button>
+        <button id="table-add-col-left" class="btn-secondary" data-i18n="table.addColLeft">+列(左)</button>
+        <button id="table-add-col-right" class="btn-secondary" data-i18n="table.addColRight">+列(右)</button>
+        <button id="table-delete-col" class="btn-secondary" data-i18n="table.deleteCol">列削除</button>
       </div>
 
       <!-- 表編集エリア -->
@@ -376,34 +363,35 @@
 
       <!-- アクションボタン -->
       <div class="dialog-actions">
-        <button id="table-editor-save-btn" class="btn-primary">保存</button>
-        <button id="table-editor-cancel-btn" class="btn-secondary">キャンセル</button>
+        <button id="table-editor-save-btn" class="btn-primary" data-i18n="common.save">保存</button>
+        <button id="table-editor-cancel-btn" class="btn-secondary" data-i18n="common.cancel">キャンセル</button>
       </div>
     </div>
   </div>
 
   <!-- コンテキストメニュー -->
   <div id="context-menu" class="context-menu">
-    <div id="context-edit-tags" class="context-menu-item">タグを編集</div>
-    <div id="context-rename" class="context-menu-item">ファイル名更新</div>
-    <div id="context-delete" class="context-menu-item danger">削除</div>
+    <div id="context-edit-tags" class="context-menu-item" data-i18n="ctx.editTags">タグを編集</div>
+    <div id="context-rename" class="context-menu-item" data-i18n="ctx.rename">ファイル名更新</div>
+    <div id="context-delete" class="context-menu-item danger" data-i18n="ctx.delete">削除</div>
   </div>
 
 
   <!-- ステータスバー用コンテキストメニュー -->
   <div id="status-context-menu" class="context-menu">
-    <div id="status-devtools" class="context-menu-item">開発者ツール</div>
+    <div id="status-devtools" class="context-menu-item" data-i18n="ctx.devtools">開発者ツール</div>
   </div>
   
   <!-- タブ用コンテキストメニュー -->
   <div id="tab-context-menu" class="context-menu">
-    <div id="tab-close-others" class="context-menu-item">これ以外のタブを閉じる</div>
-    <div id="tab-close-all" class="context-menu-item">すべてのタブを閉じる</div>
+    <div id="tab-close-others" class="context-menu-item" data-i18n="ctx.closeOtherTabs">これ以外のタブを閉じる</div>
+    <div id="tab-close-all" class="context-menu-item" data-i18n="ctx.closeAllTabs">すべてのタブを閉じる</div>
   </div>
   
   <script src="node_modules/ace-builds/src-min-noconflict/ace.js"></script>
   <script src="node_modules/ace-builds/src-min-noconflict/ext-language_tools.js"></script>
   <script src="node_modules/ace-builds/src-min-noconflict/mode-markdown.js"></script>
+  <script src="locales.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

@@ -11,6 +11,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### Running the Application
 - `npm start` - Launch the Electron app in production mode
 - `npm run dev` - Launch the Electron app in development mode
+- `npm run dev:test` - Launch in development mode against the `test/` folder as the workspace, with user data (settings.json, workspace.json, sessions.json, caches) kept in `test/.userdata/` (gitignored) so the real `~/Library/Application Support/memo3` is untouched
+  - Overrides: `MEMO3_USER_DATA=<dir>` changes the userData path; `MEMO3_WORKSPACE=<dir>` is the folder used by first-time setup instead of `~/Documents/memo3`
 
 ### Building the Application
 - `npm run build` - Build macOS Universal Binary (Intel + Apple Silicon)
@@ -61,6 +63,7 @@ This is an Electron-based memo application with ACE editor integration for markd
 - **Preset Search**: Save up to 4 search conditions (search text + tag filters) as presets, quick access buttons at sidebar bottom, per-workspace storage
 - **Editor Controls**: Font size adjustment, line height adjustment (1.0-2.5), whitespace character display, theme toggle, markdown preview, developer tools access
 - **Theme Toggle**: Quick switching between two user-configured themes via 🎨 button
+- **Language Toggle (ja/en)**: `translate` icon button between preview and theme toggle switches all UI text between Japanese and English; stored as `language` in settings.json (per device). Strings live in `locales.js` (shared by main, renderer, preview); static HTML uses `data-i18n` / `data-i18n-title` / `data-i18n-placeholder`, dynamic strings use `t(key, params)`. The macOS app menu is rebuilt on language change. Welcome files remain Japanese.
 - **Auto-Save**: Automatic save 5 seconds after editing, prevents saving unchanged files
 - **Smart New File Creation**: + button creates files when 2+ non-empty lines exist, auto-generates filenames from content
 - **File List Display**: Shows title (first non-empty line), filename, full modification date/time, and color-coded icons (untagged: draft, tagged: docs with first tag's color)
@@ -231,7 +234,9 @@ This is an Electron-based memo application with ACE editor integration for markd
 **Theme Integration**
 - **Dynamic App Theming**: App colors automatically match selected ACE editor theme
 - **CSS Variables**: Uses CSS custom properties for consistent theming
-- **Multiple Theme Support**: Monokai, GitHub, Tomorrow, Twilight, Solarized, Dracula themes
+- **Multiple Theme Support**: All 48 ACE themes from the kitchen-sink demo, grouped as Bright (19) and Dark (29); the list lives in `ACE_THEMES` in renderer.js
+- **Bright/Dark Presets**: Theme 1 selects only Bright themes, Theme 2 only Dark themes; existing settings are normalized on startup (swapped if reversed, defaults GitHub / Monokai otherwise)
+- **Derived App Colors**: Seven themes have hand-tuned app color mappings; every other theme's app colors are derived at runtime from the theme CSS via a hidden probe element (background, gutter, keyword, comment colors)
 - **Quick Theme Toggle**: 🎨 button allows instant switching between two preset themes configured in settings
 - **Settings Preservation**: Theme toggle does not modify the configured theme presets in settings
 
@@ -250,6 +255,7 @@ This is an Electron-based memo application with ACE editor integration for markd
   - "箇条書き(-)にする": Add "- " prefix to each selected line (preserves leading whitespace)
   - "箇条書き(1)にする": Add "1. " prefix to each selected line (preserves leading whitespace)
   - "箇条書きをやめる": Remove "- ", "* ", or "1. " prefixes from selected lines
+  - "```で囲む": Wrap the selected lines (whole lines; current line if nothing selected) in a ``` code fence as a single undoable edit
   - **Tab Key Indent**: Press Tab on bullet list line to increase indentation (adds 2 spaces)
   - **Shift+Tab Outdent**: Press Shift+Tab on bullet list line to decrease indentation (removes 2 spaces)
   - Full Undo/Redo support for all bullet operations

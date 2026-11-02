@@ -7,6 +7,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "electron . --dev",
+    "dev:test": "MEMO3_USER_DATA=test/.userdata MEMO3_WORKSPACE=test electron . --dev",
     "build": "electron-builder --mac --universal",
     "build-all": "electron-builder --mac --arm64 --x64 --win",
     "test": "echo \"Error: no test specified\" && exit 1"

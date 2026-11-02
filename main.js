@@ -1,4 +1,6 @@
 const { app, BrowserWindow, ipcMain, Menu, dialog, shell } = require('electron');
+const I18N = require('./locales');
+const t = I18N.t;
 const path = require('path');
 const fs = require('fs').promises;
 const chokidar = require('chokidar');
@@ -9,6 +11,13 @@ const packageJson = require('./package.json');
 
 // アプリケーション名を最初に設定
 app.setName('memo3');
+
+// 開発用: 環境変数でユーザーデータの保存先を差し替える（本番の設定を汚さない）
+//   MEMO3_USER_DATA=<dir>  settings.json / workspace.json などの保存先
+//   MEMO3_WORKSPACE=<dir>  初回起動時に使うワークスペースフォルダ（~/Documents/memo3 の代わり）
+if (process.env.MEMO3_USER_DATA) {
+  app.setPath('userData', path.resolve(process.env.MEMO3_USER_DATA));
+}
 
 // macOS固有の設定
 if (process.platform === 'darwin') {
@@ -56,6 +65,7 @@ async function loadSettings() {
     return JSON.parse(data);
   } catch (error) {
     return {
+      language: 'ja',
       keybinding: 'ace/keyboard/vim',
       theme: 'ace/theme/monokai',
       fontSize: 14,
@@ -63,6 +73,16 @@ async function loadSettings() {
       showLineNumbers: true,
       showInvisibles: false
     };
+  }
+}
+
+// 設定から言語を読み込んでメニューに反映
+async function applyLanguageFromSettings() {
+  const settings = await loadSettings();
+  const lang = I18N.normalizeLanguage(settings.language) || 'ja';
+  if (lang !== I18N.getLanguage()) {
+    I18N.setLanguage(lang);
+    buildApplicationMenu();
   }
 }
 
@@ -374,9 +394,11 @@ async function migrateSessions() {
 
 async function firstTimeSetup() {
   try {
-    // ドキュメントフォルダにmemo3フォルダを作成
+    // ドキュメントフォルダにmemo3フォルダを作成（MEMO3_WORKSPACE 指定時はそのフォルダ）
     const documentsPath = app.getPath('documents');
-    const memo3Folder = path.join(documentsPath, 'memo3');
+    const memo3Folder = process.env.MEMO3_WORKSPACE
+      ? path.resolve(process.env.MEMO3_WORKSPACE)
+      : path.join(documentsPath, 'memo3');
 
     // フォルダが存在しない場合のみ作成
     try {
@@ -660,7 +682,7 @@ function hello() {
     // ワークスペースを設定
     workspaces = [{
       path: memo3Folder,
-      name: 'memo3',
+      name: path.basename(memo3Folder),
       lastAccessed: new Date().toISOString()
     }];
     activeWorkspace = memo3Folder;
@@ -796,14 +818,19 @@ function createWindow() {
 
   mainWindow.loadFile('index.html');
 
+  buildApplicationMenu();
+}
+
+// アプリケーションメニューの構築（言語切り替え時に再構築する）
+function buildApplicationMenu() {
   // タイトルバーの右クリックメニューを削除
 
   const template = [
     {
-      label: 'File',
+      label: t('menu.file'),
       submenu: [
         {
-          label: 'Open Folder',
+          label: t('menu.openFolder'),
           accelerator: 'CmdOrCtrl+O',
           click: async () => {
             const result = await dialog.showOpenDialog(mainWindow, {
@@ -820,14 +847,14 @@ function createWindow() {
         },
         { type: 'separator' },
         {
-          label: 'New Memo',
+          label: t('menu.newMemo'),
           accelerator: 'CmdOrCtrl+N',
           click: () => {
             mainWindow.webContents.send('new-memo');
           }
         },
         {
-          label: 'Save',
+          label: t('menu.save'),
           accelerator: 'CmdOrCtrl+S',
           click: () => {
             mainWindow.webContents.send('save-memo');
@@ -835,7 +862,7 @@ function createWindow() {
         },
         { type: 'separator' },
         {
-          label: 'Settings',
+          label: t('menu.settings'),
           accelerator: 'CmdOrCtrl+,',
           click: () => {
             mainWindow.webContents.send('open-settings');
@@ -846,7 +873,7 @@ function createWindow() {
       ]
     },
     {
-      label: 'Edit',
+      label: t('menu.edit'),
       submenu: [
         { role: 'undo' },
         { role: 'redo' },
@@ -858,7 +885,7 @@ function createWindow() {
       ]
     },
     {
-      label: 'View',
+      label: t('menu.view'),
       submenu: [
         { role: 'reload' },
         { role: 'forceReload' },
@@ -872,28 +899,28 @@ function createWindow() {
       ]
     },
     {
-      label: 'Window',
+      label: t('menu.window'),
       role: 'window',
       submenu: [
         { role: 'minimize' },
         { role: 'zoom' },
         { type: 'separator' },
         {
-          label: '次のタブ',
+          label: t('menu.nextTab'),
           accelerator: 'Ctrl+Tab',
           click: () => {
             mainWindow.webContents.send('next-tab');
           }
         },
         {
-          label: '前のタブ',
+          label: t('menu.previousTab'),
           accelerator: 'Ctrl+Shift+Tab',
           click: () => {
             mainWindow.webContents.send('previous-tab');
           }
         },
         {
-          label: 'タブを閉じる',
+          label: t('menu.closeTab'),
           accelerator: 'CmdOrCtrl+W',
           click: () => {
             mainWindow.webContents.send('close-tab');
@@ -912,7 +939,7 @@ function createWindow() {
         { role: 'about' },
         { type: 'separator' },
         {
-          label: 'Settings',
+          label: t('menu.settings'),
           accelerator: 'Cmd+,',
           click: () => {
             mainWindow.webContents.send('open-settings');
@@ -940,6 +967,8 @@ function createWindow() {
 }
 
 app.whenReady().then(async () => {
+  const startupSettings = await loadSettings();
+  I18N.setLanguage(I18N.normalizeLanguage(startupSettings.language) || 'ja');
   await loadMemos();
   await loadWorkspaces();
   
@@ -1020,7 +1049,9 @@ ipcMain.handle('get-settings', async () => {
 });
 
 ipcMain.handle('save-settings', async (event, settings) => {
-  return await saveSettings(settings);
+  const result = await saveSettings(settings);
+  await applyLanguageFromSettings();
+  return result;
 });
 
 // File-based management handlers
@@ -1195,7 +1226,7 @@ ipcMain.handle('get-workspaces', async () => {
 ipcMain.handle('add-workspace', async () => {
   const result = await dialog.showOpenDialog(mainWindow, {
     properties: ['openDirectory', 'createDirectory'],
-    title: 'ワークスペースフォルダを選択'
+    title: t('ws.selectFolderDialog')
   });
 
   if (!result.canceled && result.filePaths.length > 0) {
@@ -1336,7 +1367,7 @@ ipcMain.handle('open-preview', async () => {
   previewWindow = new BrowserWindow({
     width: 800,
     height: 600,
-    title: 'プレビュー',
+    title: t('preview.title'),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

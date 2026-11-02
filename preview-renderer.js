@@ -2,7 +2,7 @@ let currentZoom = 1.0;
 
 // マークダウンを簡易的にHTMLに変換
 function markdownToHtml(markdown) {
-  if (!markdown) return '<p>プレビュー表示待機中...</p>';
+  if (!markdown) return `<p>${t('preview.waiting')}</p>`;
 
   let html = markdown;
 
@@ -302,6 +302,12 @@ function escapeHtml(text) {
   div.textContent = text;
   return div.innerHTML;
 }
+
+// 言語設定を適用
+window.api.getSettings().then(settings => {
+  I18N.setLanguage((settings && settings.language) || 'ja');
+  I18N.applyToDocument(document);
+}).catch(() => {});
 
 // プレビュー内容を更新
 window.api.onPreviewUpdate((_, content) => {

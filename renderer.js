@@ -41,8 +41,9 @@ const TAG_COLOR_PALETTE = [
 ];
 let settings = {
   keybinding: '',
-  theme: 'ace/theme/monokai',
-  themePreset2: 'ace/theme/github',
+  language: 'ja',
+  theme: 'ace/theme/github',
+  themePreset2: 'ace/theme/monokai',
   fontSize: 14,
   lineHeight: 1.5,
   wordWrap: true,
@@ -908,8 +909,8 @@ function updateWordCount() {
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const chars = content.length;
   
-  document.getElementById('word-count').textContent = `Words: ${words}`;
-  document.getElementById('char-count').textContent = `Chars: ${chars}`;
+  document.getElementById('word-count').textContent = t('status.words', { n: words });
+  document.getElementById('char-count').textContent = t('status.chars', { n: chars });
   updateSelectionCount();
 }
 
@@ -926,7 +927,7 @@ function updateSelectionCount() {
   const range = editor.getSelectionRange();
   const lines = range.end.row - range.start.row + 1;
   const chars = Array.from(editor.getSelectedText()).length;
-  el.textContent = `選択: ${lines}行 / ${chars}文字`;
+  el.textContent = t('status.selection', { lines, chars });
   el.classList.remove('hidden');
 }
 
@@ -1012,7 +1013,7 @@ async function displayFiles() {
   if (files.length === 0 && !rootFolder) {
     const message = document.createElement('div');
     message.style.cssText = 'padding: 20px; text-align: center; color: #969696; font-size: 14px;';
-    message.textContent = 'Ctrl+O でフォルダを選択してください';
+    message.textContent = t('msg.selectFolderHint');
     fileList.appendChild(message);
   }
 }
@@ -1075,12 +1076,12 @@ async function openFileInTab(file) {
       
       updateFileStatus();
       updateWordCount();
-      showStatus('ファイルを読み込みました');
+      showStatus(t('msg.fileLoaded'));
     } else {
-      showStatus('ファイルの読み込みに失敗しました: ' + result.error);
+      showStatus(t('msg.fileLoadFailed', { error: result.error }));
     }
   } catch (error) {
-    showStatus('エラー: ' + error.message);
+    showStatus(t('msg.error', { error: error.message }));
   }
 }
 
@@ -1100,7 +1101,7 @@ function updateCurrentFilePath() {
     // 編集ボタンを表示
     editFileTagsBtn.style.display = 'flex';
   } else {
-    filePathElement.textContent = 'ファイルが選択されていません';
+    filePathElement.textContent = t('file.none');
     fileTagsDisplay.innerHTML = '';
     editFileTagsBtn.style.display = 'none';
   }
@@ -1147,7 +1148,7 @@ function generateUniqueFileName(baseName) {
 async function createNewTabWithFile() {
   console.log('createNewTabWithFile called, rootFolder:', rootFolder);
   if (!rootFolder) {
-    showStatus('フォルダが選択されていません');
+    showStatus(t('msg.noFolder'));
     return;
   }
   
@@ -1155,7 +1156,7 @@ async function createNewTabWithFile() {
   const tabId = tabManager.createTab(null);
   
   // エディタにプレースホルダーテキストを設定
-  const placeholderText = 'タイトルを入力してください';
+  const placeholderText = t('msg.titlePlaceholder');
   if (editors[tabId]) {
     editors[tabId].setValue(placeholderText, -1);
     editors[tabId].selectAll();
@@ -1236,18 +1237,18 @@ async function createNewTabWithFile() {
               setupAutoSave(tabId);
             });
             
-            showStatus(`ファイル「${fileName}」を作成しました`);
+            showStatus(t('msg.fileCreated', { name: fileName }));
             
             // ファイルリストを更新
             files = await window.api.getFiles();
             displayFiles();
           } else {
             console.error('File creation failed:', result.error);
-            showStatus('ファイルの作成に失敗しました: ' + result.error);
+            showStatus(t('msg.fileCreateFailed', { error: result.error }));
           }
         } catch (error) {
           console.error('File creation error:', error);
-          showStatus('エラー: ' + error.message);
+          showStatus(t('msg.error', { error: error.message }));
         }
       }
     } else if (hasCreatedFile) {
@@ -1262,29 +1263,29 @@ async function createNewTabWithFile() {
 // 新規ファイルの作成
 async function createNewFile() {
   if (!rootFolder) {
-    showStatus('フォルダが選択されていません');
+    showStatus(t('msg.noFolder'));
     return;
   }
   
-  const fileName = prompt('ファイル名を入力してください (.md または .txt):', 'untitled.md');
+  const fileName = prompt(t('msg.fileNamePrompt'), 'untitled.md');
   if (!fileName) return;
   
   // ファイル名の検証
   if (!fileName.endsWith('.md') && !fileName.endsWith('.txt')) {
-    showStatus('ファイル名は .md または .txt で終わる必要があります');
+    showStatus(t('msg.fileNameExt'));
     return;
   }
   
   try {
     const result = await window.api.createFile(fileName, '');
     if (result.success) {
-      showStatus('ファイルを作成しました');
+      showStatus(t('msg.fileCreatedSimple'));
       // ファイル監視により自動的にリストが更新される
     } else {
-      showStatus('ファイルの作成に失敗しました: ' + result.error);
+      showStatus(t('msg.fileCreateFailed', { error: result.error }));
     }
   } catch (error) {
-    showStatus('エラー: ' + error.message);
+    showStatus(t('msg.error', { error: error.message }));
   }
 }
 
@@ -1294,13 +1295,13 @@ async function saveFile(tabId = null, options = {}) {
   const tab = tabId ? tabManager.tabs.find(t => t.id === tabId) : tabManager.getActiveTab();
 
   if (!tab || !tab.file) {
-    if (!tabId) showStatus('ファイルが選択されていません');
+    if (!tabId) showStatus(t('msg.noFile'));
     return false;
   }
 
   // 変更がない場合は保存をスキップ
   if (!tab.isModified) {
-    if (!tabId) showStatus('変更がありません');
+    if (!tabId) showStatus(t('msg.noChanges'));
     return true;
   }
 
@@ -1311,7 +1312,7 @@ async function saveFile(tabId = null, options = {}) {
     const currentResult = await window.api.loadFile(tab.file.path);
     if (currentResult.success && currentResult.content === content) {
       tab.isModified = false;
-      if (!tabId) showStatus('変更がありません');
+      if (!tabId) showStatus(t('msg.noChanges'));
       return true;
     }
 
@@ -1319,7 +1320,7 @@ async function saveFile(tabId = null, options = {}) {
     if (result.success) {
       tab.isModified = false;
       if (!tabId) {
-        showStatus('保存しました'); // 手動保存時のみメッセージ表示
+        showStatus(t('msg.saved')); // 手動保存時のみメッセージ表示
       } else if (isAutoSave) {
         console.log(`自動保存: ${tab.file.name}`); // 自動保存時のみログ出力
       }
@@ -1331,11 +1332,11 @@ async function saveFile(tabId = null, options = {}) {
 
       return true;
     } else {
-      if (!tabId) showStatus('保存に失敗しました: ' + result.error);
+      if (!tabId) showStatus(t('msg.saveFailed', { error: result.error }));
       return false;
     }
   } catch (error) {
-    if (!tabId) showStatus('エラー: ' + error.message);
+    if (!tabId) showStatus(t('msg.error', { error: error.message }));
     return false;
   }
 }
@@ -1405,7 +1406,7 @@ async function searchFiles() {
     displaySearchResults(results);
   } catch (error) {
     console.error('Search error:', error);
-    searchResults.innerHTML = '<div style="padding: 20px; color: #969696; text-align: center;">検索中にエラーが発生しました</div>';
+    searchResults.innerHTML = `<div style="padding: 20px; color: #969696; text-align: center;">${escapeHtml(t('msg.searchError'))}</div>`;
   }
 }
 
@@ -1418,7 +1419,7 @@ function displaySearchResults(results) {
   const filteredResults = results.filter(result => fileMatchesTagFilter(result.file));
 
   if (filteredResults.length === 0) {
-    searchResults.innerHTML = '<div style="padding: 20px; color: #969696; text-align: center;">検索結果が見つかりませんでした</div>';
+    searchResults.innerHTML = `<div style="padding: 20px; color: #969696; text-align: center;">${escapeHtml(t('msg.searchNoResults'))}</div>`;
     return;
   }
 
@@ -1492,14 +1493,14 @@ function displaySearchResults(results) {
 
       if (match.type === 'filename') {
         matchItem.classList.add('match-filename');
-        matchItem.innerHTML = `<span class="match-type">ファイル名</span> ${escapeHtml(match.text)}`;
+        matchItem.innerHTML = `<span class="match-type">${escapeHtml(t('search.matchFilename'))}</span> ${escapeHtml(match.text)}`;
         // ファイル名マッチはファイルを開くだけ
         matchItem.addEventListener('click', () => {
           openFileFromSearch(file);
         });
       } else {
         matchItem.classList.add('match-content');
-        matchItem.innerHTML = `<span class="match-line-number">行 ${match.line}</span> ${escapeHtml(match.text)}`;
+        matchItem.innerHTML = `<span class="match-line-number">${escapeHtml(t('search.line', { n: match.line }))}</span> ${escapeHtml(match.text)}`;
         // コンテンツマッチは行番号を渡して開く
         matchItem.addEventListener('click', () => {
           openFileFromSearch(file, match.line);
@@ -1552,6 +1553,28 @@ function clearSearch() {
 }
 
 // 空白文字表示の切り替え
+// 言語の適用（静的テキスト + 動的に生成済みの表示を再描画）
+function applyLanguage(lang) {
+  I18N.setLanguage(lang);
+  I18N.applyToDocument(document);
+
+  // 動的に生成している表示を更新
+  updateCurrentFilePath();
+  updateRootFolderPath();
+  updateWordCount();
+  loadWorkspaces();
+  if (typeof renderTagList === 'function') renderTagList();
+  displayFiles();
+}
+
+// 言語の切り替え（日本語 ⇔ 英語）
+async function toggleLanguage() {
+  settings.language = I18N.getLanguage() === 'ja' ? 'en' : 'ja';
+  applyLanguage(settings.language);
+  await window.api.saveSettings(settings);
+  showStatus(t('msg.languageChanged'));
+}
+
 // テーマの切り替え
 async function toggleTheme() {
   const theme1 = settings.theme;
@@ -1579,8 +1602,7 @@ async function toggleTheme() {
   // themeIndexのみ保存（theme と themePreset2 は変更しない）
   await window.api.saveSettings(settings);
 
-  const themeName = currentTheme.split('/').pop().replace('_', ' ');
-  showStatus(`テーマを ${themeName} に変更`);
+  showStatus(t('msg.themeChanged', { name: themeDisplayName(currentTheme) }));
 }
 
 async function toggleWhitespace() {
@@ -1598,7 +1620,7 @@ async function toggleWhitespace() {
   // 設定を保存
   await window.api.saveSettings(settings);
 
-  showStatus(settings.showInvisibles ? '空白文字を表示中' : '空白文字を非表示');
+  showStatus(settings.showInvisibles ? t('msg.whitespaceOn') : t('msg.whitespaceOff'));
 }
 
 // フォントサイズの拡大
@@ -1614,7 +1636,7 @@ async function increaseFontSize() {
     // 設定を保存
     await window.api.saveSettings(settings);
     
-    showStatus(`フォントサイズ: ${settings.fontSize}px`);
+    showStatus(t('msg.fontSize', { n: settings.fontSize }));
   }
 }
 
@@ -1631,7 +1653,7 @@ async function openPreview() {
         await window.api.updatePreview(content);
       }
     }
-    showStatus('プレビューウィンドウを開きました');
+    showStatus(t('msg.previewOpened'));
   }
 }
 
@@ -1660,7 +1682,7 @@ async function decreaseFontSize() {
     // 設定を保存
     await window.api.saveSettings(settings);
 
-    showStatus(`フォントサイズ: ${settings.fontSize}px`);
+    showStatus(t('msg.fontSize', { n: settings.fontSize }));
   }
 }
 
@@ -1899,6 +1921,38 @@ function removeBulletPoints(editor) {
   });
 }
 
+// 選択範囲（行単位）を ``` で囲む
+function wrapInCodeFence(editor) {
+  if (!editor) return;
+
+  const selection = editor.getSelectionRange();
+  const startRow = selection.start.row;
+  // 選択が次行の先頭で終わっている場合、その行は含めない
+  const endRow = (selection.end.row > startRow && selection.end.column === 0)
+    ? selection.end.row - 1
+    : selection.end.row;
+
+  const lines = [];
+  for (let row = startRow; row <= endRow; row++) {
+    lines.push(editor.session.getLine(row));
+  }
+
+  const newLines = ['```', ...lines, '```'];
+  const range = {
+    start: { row: startRow, column: 0 },
+    end: { row: endRow, column: editor.session.getLine(endRow).length }
+  };
+
+  // 一度に置換（1回のUndoになる）
+  editor.session.replace(range, newLines.join('\n'));
+
+  // 囲んだ範囲全体を選択
+  editor.selection.setRange({
+    start: { row: startRow, column: 0 },
+    end: { row: startRow + newLines.length - 1, column: 3 }
+  });
+}
+
 // エディタ用コンテキストメニューの表示
 function showEditorContextMenu(event, tabId) {
   event.preventDefault();
@@ -1952,7 +2006,7 @@ function showEditorContextMenu(event, tabId) {
   // URL関連メニュー
   if (urlUnderCursor) {
     menuItems.push({
-      text: 'URLを開く',
+      text: t('ctx.openUrl'),
       action: () => {
         window.api.openUrl(urlUnderCursor);
         hideEditorContextMenu();
@@ -1967,7 +2021,7 @@ function showEditorContextMenu(event, tabId) {
     }
     
     menuItems.push({
-      text: 'Googleで検索',
+      text: t('ctx.googleSearch'),
       action: () => {
         window.api.searchGoogle(selectedText.trim());
         hideEditorContextMenu();
@@ -1982,7 +2036,7 @@ function showEditorContextMenu(event, tabId) {
   
   menuItems.push(
     {
-      text: '切り取り',
+      text: t('ctx.cut'),
       action: async () => {
         const selectedText = editor.getSelectedText();
         if (selectedText) {
@@ -1998,7 +2052,7 @@ function showEditorContextMenu(event, tabId) {
       }
     },
     {
-      text: 'コピー',
+      text: t('ctx.copy'),
       action: async () => {
         const selectedText = editor.getSelectedText();
         if (selectedText) {
@@ -2013,7 +2067,7 @@ function showEditorContextMenu(event, tabId) {
       }
     },
     {
-      text: '貼り付け',
+      text: t('ctx.paste'),
       action: async () => {
         try {
           const clipboardText = await navigator.clipboard.readText();
@@ -2029,14 +2083,14 @@ function showEditorContextMenu(event, tabId) {
     },
     { separator: true },
     {
-      text: '検索',
+      text: t('ctx.find'),
       action: () => {
         editor.execCommand('find');
         hideEditorContextMenu();
       }
     },
     {
-      text: '置換',
+      text: t('ctx.replace'),
       action: () => {
         editor.execCommand('replace');
         hideEditorContextMenu();
@@ -2044,23 +2098,30 @@ function showEditorContextMenu(event, tabId) {
     },
     { separator: true },
     {
-      text: '箇条書き(-)にする',
+      text: t('ctx.bulletDash'),
       action: () => {
         addBulletPoints(editor, '-');
         hideEditorContextMenu();
       }
     },
     {
-      text: '箇条書き(1)にする',
+      text: t('ctx.bulletNumber'),
       action: () => {
         addBulletPoints(editor, '1');
         hideEditorContextMenu();
       }
     },
     {
-      text: '箇条書きをやめる',
+      text: t('ctx.bulletRemove'),
       action: () => {
         removeBulletPoints(editor);
+        hideEditorContextMenu();
+      }
+    },
+    {
+      text: t('ctx.codeFence'),
+      action: () => {
+        wrapInCodeFence(editor);
         hideEditorContextMenu();
       }
     }
@@ -2070,21 +2131,21 @@ function showEditorContextMenu(event, tabId) {
   menuItems.push({ separator: true });
   menuItems.push(
     {
-      text: '折りたたみ/展開',
+      text: t('ctx.foldToggle'),
       action: () => {
         editor.session.toggleFoldWidget();
         hideEditorContextMenu();
       }
     },
     {
-      text: 'すべて折りたたむ',
+      text: t('ctx.foldAll'),
       action: () => {
         editor.session.foldAll();
         hideEditorContextMenu();
       }
     },
     {
-      text: 'すべて展開',
+      text: t('ctx.unfoldAll'),
       action: () => {
         editor.session.unfold();
         hideEditorContextMenu();
@@ -2100,7 +2161,7 @@ function showEditorContextMenu(event, tabId) {
 
   if (tableAtCursor) {
     menuItems.push({
-      text: '表を編集',
+      text: t('ctx.tableEdit'),
       action: () => {
         openTableEditorForEdit(editor);
         hideEditorContextMenu();
@@ -2108,7 +2169,7 @@ function showEditorContextMenu(event, tabId) {
     });
   } else {
     menuItems.push({
-      text: '表を追加',
+      text: t('ctx.tableAdd'),
       action: () => {
         openTableEditorForNew();
         hideEditorContextMenu();
@@ -2263,7 +2324,7 @@ async function renameFileFromContext() {
   console.log('renameFileFromContext called, currentContextFile:', currentContextFile);
   if (!currentContextFile) {
     console.error('currentContextFile is null');
-    showStatus('ファイルが選択されていません');
+    showStatus(t('msg.noFile'));
     return;
   }
   
@@ -2313,23 +2374,23 @@ async function renameFileFromContext() {
           // セッションを保存してファイルパスの変更を反映
           await saveSession();
 
-          showStatus(`ファイル名を「${finalFileName}」に更新しました`);
+          showStatus(t('msg.renamed', { name: finalFileName }));
 
           // ファイル一覧を更新
           files = await window.api.getFiles();
           displayFiles();
         } else {
-          showStatus(`ファイル名更新エラー: ${renameResult.error}`);
+          showStatus(t('msg.renameError', { error: renameResult.error }));
         }
       } else {
-        showStatus('ファイル名に変更はありませんでした');
+        showStatus(t('msg.renameNoChange'));
       }
     } else {
-      showStatus('ファイル読み込みエラー: ' + result.error);
+      showStatus(t('msg.readError', { error: result.error }));
     }
   } catch (error) {
     console.error('Rename error:', error);
-    showStatus('ファイル名の更新に失敗しました');
+    showStatus(t('msg.renameFailed'));
   }
   
   hideContextMenu();
@@ -2345,7 +2406,7 @@ function openDevToolsFromStatusContext() {
 async function deleteFileFromContext() {
   if (!currentContextFile) return;
   
-  const confirmDelete = confirm(`「${currentContextFile.name}」を削除しますか？\nこの操作は元に戻せません。`);
+  const confirmDelete = confirm(t('msg.deleteConfirm', { name: currentContextFile.name }));
   if (!confirmDelete) {
     hideContextMenu();
     return;
@@ -2360,14 +2421,14 @@ async function deleteFileFromContext() {
         await tabManager.closeTab(existingTab.id, true); // skipAutoSave = true
       }
       
-      showStatus(`ファイル「${currentContextFile.name}」を削除しました`);
+      showStatus(t('msg.deleted', { name: currentContextFile.name }));
       // ファイル一覧は自動的に更新される（ファイルウォッチャーにより）
     } else {
-      showStatus(`削除エラー: ${result.error}`);
+      showStatus(t('msg.deleteError', { error: result.error }));
     }
   } catch (error) {
     console.error('Delete error:', error);
-    showStatus('ファイルの削除に失敗しました');
+    showStatus(t('msg.deleteFailed'));
   }
   
   hideContextMenu();
@@ -2377,7 +2438,7 @@ async function deleteFileFromContext() {
 async function editTagsFromContext() {
   if (!currentContextFile) {
     console.error('currentContextFile is null');
-    showStatus('ファイルが選択されていません');
+    showStatus(t('msg.noFile'));
     return;
   }
 
@@ -2467,7 +2528,7 @@ function renderSettingsTagList() {
   );
 
   if (filteredTags.length === 0) {
-    tagList.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--text-secondary-color); font-size: 12px;">タグがありません</div>';
+    tagList.innerHTML = `<div style="padding: 20px; text-align: center; color: var(--text-secondary-color); font-size: 12px;">${escapeHtml(t('tagDialog.empty'))}</div>`;
     return;
   }
 
@@ -2498,13 +2559,13 @@ function renderSettingsTagList() {
     actions.className = 'settings-tag-actions';
 
     const editBtn = document.createElement('button');
-    editBtn.textContent = '編集';
+    editBtn.textContent = t('common.edit');
     editBtn.addEventListener('click', () => {
       openEditTagDialog(tag);
     });
 
     const deleteBtn = document.createElement('button');
-    deleteBtn.textContent = '削除';
+    deleteBtn.textContent = t('common.delete');
     deleteBtn.addEventListener('click', () => {
       deleteTagFromSettings(tag);
     });
@@ -2578,7 +2639,7 @@ function handleSettingsTagDragEnd(e) {
 
 // 設定画面でタグを削除
 async function deleteTagFromSettings(tag) {
-  if (!confirm(`タグ「${tag.name}」を削除しますか？\nこのタグが割り当てられているすべてのファイルから削除されます。`)) {
+  if (!confirm(t('tag.deleteConfirm', { name: tag.name }))) {
     return;
   }
 
@@ -2596,7 +2657,7 @@ async function createTagFromSettings(name) {
 
   // 既存のタグ名をチェック
   if (tags.find(t => t.name === trimmedName)) {
-    alert(`タグ「${trimmedName}」は既に存在します。`);
+    alert(t('tag.exists', { name: trimmedName }));
     return;
   }
 
@@ -2612,6 +2673,175 @@ async function createTagFromSettings(name) {
     document.getElementById('settings-tag-search-input').value = '';
     settingsTagSearchQuery = '';
   }
+}
+
+// ACE 同梱テーマ一覧（https://ace.c9.io/build/kitchen-sink.html の Bright / Dark 分類）
+const ACE_THEMES = {
+  bright: [
+    ['chrome', 'Chrome'],
+    ['clouds', 'Clouds'],
+    ['crimson_editor', 'Crimson Editor'],
+    ['dawn', 'Dawn'],
+    ['dreamweaver', 'Dreamweaver'],
+    ['eclipse', 'Eclipse'],
+    ['github_light_default', 'GitHub Light Default'],
+    ['github', 'GitHub'],
+    ['iplastic', 'IPlastic'],
+    ['solarized_light', 'Solarized Light'],
+    ['textmate', 'TextMate'],
+    ['tomorrow', 'Tomorrow'],
+    ['xcode', 'Xcode'],
+    ['kuroir', 'Kuroir'],
+    ['katzenmilch', 'KatzenMilch'],
+    ['sqlserver', 'SQL Server'],
+    ['cloud_editor', 'CloudEditor'],
+    ['cloud9_day', 'Cloud9 Day'],
+    ['gruvbox_light_hard', 'Gruvbox Light Hard']
+  ],
+  dark: [
+    ['ambiance', 'Ambiance'],
+    ['chaos', 'Chaos'],
+    ['clouds_midnight', 'Clouds Midnight'],
+    ['dracula', 'Dracula'],
+    ['cobalt', 'Cobalt'],
+    ['gruvbox', 'Gruvbox'],
+    ['gruvbox_dark_hard', 'Gruvbox Dark Hard'],
+    ['gob', 'Green on Black'],
+    ['idle_fingers', 'idle Fingers'],
+    ['kr_theme', 'krTheme'],
+    ['merbivore', 'Merbivore'],
+    ['merbivore_soft', 'Merbivore Soft'],
+    ['mono_industrial', 'Mono Industrial'],
+    ['monokai', 'Monokai'],
+    ['nord_dark', 'Nord Dark'],
+    ['one_dark', 'One Dark'],
+    ['pastel_on_dark', 'Pastel on dark'],
+    ['solarized_dark', 'Solarized Dark'],
+    ['terminal', 'Terminal'],
+    ['tomorrow_night', 'Tomorrow Night'],
+    ['tomorrow_night_blue', 'Tomorrow Night Blue'],
+    ['tomorrow_night_bright', 'Tomorrow Night Bright'],
+    ['tomorrow_night_eighties', 'Tomorrow Night 80s'],
+    ['twilight', 'Twilight'],
+    ['vibrant_ink', 'Vibrant Ink'],
+    ['github_dark', 'GitHub Dark'],
+    ['cloud_editor_dark', 'CloudEditor Dark'],
+    ['cloud9_night', 'Cloud9 Night'],
+    ['cloud9_night_low_color', 'Cloud9 Night Low Color']
+  ]
+};
+const DEFAULT_BRIGHT_THEME = 'ace/theme/github';
+const DEFAULT_DARK_THEME = 'ace/theme/monokai';
+
+function themeIdsOf(group) {
+  return ACE_THEMES[group].map(([id]) => `ace/theme/${id}`);
+}
+
+function themeDisplayName(aceTheme) {
+  const id = aceTheme.split('/').pop();
+  const entry = [...ACE_THEMES.bright, ...ACE_THEMES.dark].find(([tid]) => tid === id);
+  return entry ? entry[1] : id.replace(/_/g, ' ');
+}
+
+// 設定ダイアログのテーマ選択肢を生成（テーマ1=Bright、テーマ2=Dark）
+function populateThemeSelects() {
+  const fill = (selectId, group) => {
+    const select = document.getElementById(selectId);
+    select.innerHTML = '';
+    for (const [id, label] of ACE_THEMES[group]) {
+      const option = document.createElement('option');
+      option.value = `ace/theme/${id}`;
+      option.textContent = label;
+      select.appendChild(option);
+    }
+  };
+  fill('theme-select', 'bright');
+  fill('theme-preset2', 'dark');
+}
+
+// 既存設定の正規化: テーマ1は Bright、テーマ2は Dark に揃える
+function normalizeThemeSettings() {
+  const bright = themeIdsOf('bright');
+  const dark = themeIdsOf('dark');
+  const t1 = settings.theme;
+  const t2 = settings.themePreset2;
+
+  if (bright.includes(t1) && dark.includes(t2)) return;
+
+  // 逆に設定されていた場合は入れ替え（見た目を変えないよう themeIndex も反転）
+  if (dark.includes(t1) && bright.includes(t2)) {
+    settings.theme = t2;
+    settings.themePreset2 = t1;
+    settings.themeIndex = settings.themeIndex === 0 ? 1 : 0;
+    return;
+  }
+
+  if (!bright.includes(t1)) settings.theme = DEFAULT_BRIGHT_THEME;
+  if (!dark.includes(t2)) settings.themePreset2 = DEFAULT_DARK_THEME;
+}
+
+// 色ユーティリティ
+function parseCssColor(value) {
+  const m = (value || '').match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*(?:,\s*([\d.]+))?\s*\)/);
+  if (!m) return null;
+  const alpha = m[4] === undefined ? 1 : parseFloat(m[4]);
+  if (alpha === 0) return null;
+  return [parseInt(m[1]), parseInt(m[2]), parseInt(m[3])];
+}
+
+function mixColor(a, b, ratio) {
+  return a.map((v, i) => Math.round(v + (b[i] - v) * ratio));
+}
+
+function toHex([r, g, b]) {
+  return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+}
+
+// ACEテーマのCSSから実際の色を読み取ってアプリの配色を導出
+function deriveThemeColors(cssClass, isDark) {
+  const probe = document.createElement('div');
+  probe.className = `${cssClass} ace_editor`;
+  probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;';
+  probe.innerHTML = '<div class="ace_gutter"></div><span class="ace_keyword"></span><span class="ace_comment"></span><span class="ace_heading"></span>';
+  document.body.appendChild(probe);
+
+  const get = (el) => getComputedStyle(el);
+  const rootStyle = get(probe);
+  const fallbackBg = isDark ? [30, 30, 30] : [255, 255, 255];
+  const fallbackText = isDark ? [224, 224, 224] : [36, 41, 46];
+
+  const bg = parseCssColor(rootStyle.backgroundColor) || fallbackBg;
+  const text = parseCssColor(rootStyle.color) || fallbackText;
+  const gutter = get(probe.querySelector('.ace_gutter'));
+  const sidebar = parseCssColor(gutter.backgroundColor) || mixColor(bg, text, 0.06);
+  const comment = parseCssColor(get(probe.querySelector('.ace_comment')).color);
+  const textSecondary = comment || parseCssColor(gutter.color) || mixColor(bg, text, 0.55);
+  const keyword = parseCssColor(get(probe.querySelector('.ace_keyword')).color);
+  const heading = parseCssColor(get(probe.querySelector('.ace_heading')).color);
+  const sameAsText = (c) => !c || c.every((v, i) => v === text[i]);
+  const button = !sameAsText(keyword) ? keyword : (!sameAsText(heading) ? heading : [0, 122, 204]);
+
+  probe.remove();
+
+  return {
+    background: toHex(bg),
+    sidebar: toHex(sidebar),
+    text: toHex(text),
+    textSecondary: toHex(textSecondary),
+    border: toHex(mixColor(bg, text, 0.18)),
+    button: toHex(button),
+    buttonHover: toHex(mixColor(button, text, 0.25))
+  };
+}
+
+function applyAppThemeColors(theme) {
+  document.documentElement.style.setProperty('--bg-color', theme.background);
+  document.documentElement.style.setProperty('--sidebar-color', theme.sidebar);
+  document.documentElement.style.setProperty('--text-color', theme.text);
+  document.documentElement.style.setProperty('--text-secondary-color', theme.textSecondary);
+  document.documentElement.style.setProperty('--border-color', theme.border);
+  document.documentElement.style.setProperty('--button-color', theme.button);
+  document.documentElement.style.setProperty('--button-hover-color', theme.buttonHover);
 }
 
 // ACEエディタのテーマに基づいてアプリのテーマを更新
@@ -2682,16 +2912,20 @@ function updateAppTheme(aceTheme) {
     }
   };
 
-  const theme = themeMapping[aceTheme] || themeMapping['ace/theme/monokai'];
-  
-  // CSS変数を更新
-  document.documentElement.style.setProperty('--bg-color', theme.background);
-  document.documentElement.style.setProperty('--sidebar-color', theme.sidebar);
-  document.documentElement.style.setProperty('--text-color', theme.text);
-  document.documentElement.style.setProperty('--text-secondary-color', theme.textSecondary);
-  document.documentElement.style.setProperty('--border-color', theme.border);
-  document.documentElement.style.setProperty('--button-color', theme.button);
-  document.documentElement.style.setProperty('--button-hover-color', theme.buttonHover);
+  // 手動調整済みの配色があればそれを使う
+  if (themeMapping[aceTheme]) {
+    applyAppThemeColors(themeMapping[aceTheme]);
+    return;
+  }
+
+  // それ以外はテーマCSSを読み込んで配色を導出する
+  ace.config.loadModule(['theme', aceTheme], (module) => {
+    if (!module || !module.cssClass) {
+      applyAppThemeColors(themeMapping['ace/theme/monokai']);
+      return;
+    }
+    applyAppThemeColors(deriveThemeColors(module.cssClass, !!module.isDark));
+  });
 }
 
 // 設定の保存
@@ -2746,7 +2980,7 @@ async function saveSettings() {
   // 設定を保存
   await window.api.saveSettings(settings);
   hideSettings();
-  showStatus('設定を保存しました');
+  showStatus(t('msg.settingsSaved'));
 }
 
 // ルートフォルダパスの更新
@@ -2755,7 +2989,7 @@ function updateRootFolderPath() {
   if (rootFolder) {
     pathElement.textContent = rootFolder;
   } else {
-    pathElement.textContent = 'フォルダを選択してください';
+    pathElement.textContent = t('folder.select');
   }
 }
 
@@ -2851,13 +3085,22 @@ async function init() {
 
   // themePreset2を初期化（既存設定に無い場合）
   if (!settings.themePreset2) {
-    settings.themePreset2 = 'ace/theme/github';
+    settings.themePreset2 = DEFAULT_DARK_THEME;
   }
 
   // themeIndexを初期化（既存設定に無い場合）
   if (settings.themeIndex === undefined) {
     settings.themeIndex = 0;
   }
+
+  // テーマ選択肢を生成し、テーマ1=Bright / テーマ2=Dark に正規化
+  populateThemeSelects();
+  normalizeThemeSettings();
+
+  // 言語を適用（未設定なら日本語）
+  settings.language = I18N.normalizeLanguage(settings.language) || 'ja';
+  I18N.setLanguage(settings.language);
+  I18N.applyToDocument(document);
 
   // lineHeightを初期化（既存設定に無い場合）
   if (!settings.lineHeight) {
@@ -2912,6 +3155,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ボタンのイベント
   // document.getElementById('new-file-btn').addEventListener('click', createNewFile); // 削除済み
   document.getElementById('preview-btn').addEventListener('click', openPreview);
+  document.getElementById('language-toggle-btn').addEventListener('click', toggleLanguage);
   document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);
   document.getElementById('toggle-whitespace-btn').addEventListener('click', toggleWhitespace);
   document.getElementById('font-increase-btn').addEventListener('click', increaseFontSize);
@@ -3219,7 +3463,7 @@ window.api.onFilesUpdated(async (_, updatedFiles) => {
   // 開いているタブのファイルが外部で変更されていないかチェック
   await reloadModifiedOpenFiles();
 
-  showStatus('ファイルリストを更新しました');
+  showStatus(t('msg.fileListRefreshed'));
 });
 
 // ===== ワークスペース管理 =====
@@ -3280,11 +3524,11 @@ async function checkUnsavedNewTabs() {
 
   // 未保存の新規タブがある場合、確認
   const tabInfo = unsavedNewTabs.map(item =>
-    `  - ${item.preview} (${item.lineCount}行)`
+    t('ws.unsavedItem', { preview: item.preview, n: item.lineCount })
   ).join('\n');
 
-  const message = `未保存の新規タブがあります：\n${tabInfo}\n\nどうしますか？`;
-  const choice = confirm(message + '\n\n[OK] 保存して切り替え\n[キャンセル] 切り替えをキャンセル');
+  const message = t('ws.unsavedTitle', { list: tabInfo });
+  const choice = confirm(message + t('ws.unsavedChoices'));
 
   if (!choice) {
     return false; // キャンセル
@@ -3369,7 +3613,7 @@ function renderWorkspaceMenu(workspaces, activeWorkspace) {
 
     const removeBtn = document.createElement('button');
     removeBtn.className = 'workspace-remove-btn';
-    removeBtn.textContent = '解除';
+    removeBtn.textContent = t('ws.remove');
     removeBtn.onclick = (e) => {
       e.stopPropagation();
       removeWorkspace(workspace.path);
@@ -3399,7 +3643,7 @@ function renderWorkspaceMenu(workspaces, activeWorkspace) {
   // 「追加する」オプションを追加
   const addItem = document.createElement('div');
   addItem.className = 'workspace-item workspace-add-item';
-  addItem.textContent = '追加する';
+  addItem.textContent = t('ws.add');
   addItem.onclick = async () => {
     await addWorkspace();
   };
@@ -3446,11 +3690,11 @@ async function addWorkspace() {
       // 新しいワークスペースのセッションを復元
       await tabManager.restoreSession();
 
-      showStatus(`ワークスペース「${result.workspace.name}」を追加しました`);
+      showStatus(t('ws.added', { name: result.workspace.name }));
     }
   } catch (error) {
     console.error('Failed to add workspace:', error);
-    showStatus('ワークスペースの追加に失敗しました');
+    showStatus(t('ws.addFailed'));
   }
 }
 
@@ -3500,20 +3744,20 @@ async function switchWorkspace(workspacePath) {
       // 新しいワークスペースのセッションを復元
       await tabManager.restoreSession();
 
-      showStatus('ワークスペースを切り替えました');
+      showStatus(t('ws.switched'));
     } else {
       if (result.error === 'Workspace folder does not exist') {
         // フォルダが存在しない場合は自動削除を提案
-        if (confirm('ワークスペースフォルダが存在しません。リストから削除しますか？')) {
+        if (confirm(t('ws.missingConfirm'))) {
           await removeWorkspace(workspacePath);
         }
       } else {
-        showStatus('ワークスペースの切り替えに失敗しました');
+        showStatus(t('ws.switchFailed'));
       }
     }
   } catch (error) {
     console.error('Failed to switch workspace:', error);
-    showStatus('ワークスペースの切り替えに失敗しました');
+    showStatus(t('ws.switchFailed'));
   }
 }
 
@@ -3525,7 +3769,7 @@ async function removeWorkspace(workspacePath) {
     const workspaceName = workspace ? workspace.name : workspacePath;
 
     // 確認ダイアログ
-    const confirmed = confirm(`ワークスペース「${workspaceName}」をリストから削除しますか？\n\n※フォルダ自体は削除されません。`);
+    const confirmed = confirm(t('ws.removeConfirm', { name: workspaceName }));
     if (!confirmed) {
       return;
     }
@@ -3545,11 +3789,11 @@ async function removeWorkspace(workspacePath) {
       // セッションを復元
       await tabManager.restoreSession();
 
-      showStatus('ワークスペースをリストから削除しました');
+      showStatus(t('ws.removed'));
     }
   } catch (error) {
     console.error('Failed to remove workspace:', error);
-    showStatus('ワークスペースの削除に失敗しました');
+    showStatus(t('ws.removeFailed'));
   }
 }
 
@@ -3584,7 +3828,7 @@ function renderTagList() {
   tagList.innerHTML = '';
 
   if (tags.length === 0) {
-    tagList.innerHTML = '<div style="padding: 15px; color: #969696; text-align: center; font-size: 12px;">タグがありません</div>';
+    tagList.innerHTML = `<div style="padding: 15px; color: #969696; text-align: center; font-size: 12px;">${escapeHtml(t('tagDialog.empty'))}</div>`;
     return;
   }
 
@@ -3806,7 +4050,7 @@ function renderTagFlowArea() {
   );
 
   if (filteredTags.length === 0) {
-    flowArea.innerHTML = '<div style="padding: 20px; text-align: center; color: #969696; font-size: 12px;">タグがありません</div>';
+    flowArea.innerHTML = `<div style="padding: 20px; text-align: center; color: #969696; font-size: 12px;">${escapeHtml(t('tagDialog.empty'))}</div>`;
     return;
   }
 
@@ -3921,7 +4165,7 @@ async function updateTagColor(tagId, newColor) {
 
 // タグを削除
 async function deleteTag(tagId) {
-  if (!confirm('このタグを削除しますか？')) return;
+  if (!confirm(t('tag.deleteConfirmShort'))) return;
   try {
     const result = await window.api.deleteTag(tagId);
     if (result.success) {
@@ -3974,7 +4218,7 @@ function showTagEditMenu(event, tag) {
   // 編集
   const editItem = document.createElement('div');
   editItem.className = 'context-menu-item';
-  editItem.textContent = '編集';
+  editItem.textContent = t('common.edit');
   editItem.addEventListener('click', (e) => {
     e.stopPropagation();
     openEditTagDialog(tag);
@@ -3986,7 +4230,7 @@ function showTagEditMenu(event, tag) {
   // 削除
   const deleteItem = document.createElement('div');
   deleteItem.className = 'context-menu-item danger';
-  deleteItem.textContent = '削除';
+  deleteItem.textContent = t('common.delete');
   deleteItem.addEventListener('click', async (e) => {
     e.stopPropagation();
     await deleteTag(tag.id);
@@ -4377,7 +4621,7 @@ function selectColumn(colIndex) {
 function addRowAbove() {
   const { selectedRow } = tableEditorData;
   if (selectedRow < 0) {
-    alert('行を選択してください');
+    alert(t('table.selectRow'));
     return;
   }
 
@@ -4392,7 +4636,7 @@ function addRowAbove() {
 function addRowBelow() {
   const { selectedRow } = tableEditorData;
   if (selectedRow < 0) {
-    alert('行を選択してください');
+    alert(t('table.selectRow'));
     return;
   }
 
@@ -4407,12 +4651,12 @@ function addRowBelow() {
 function deleteRow() {
   const { selectedRow } = tableEditorData;
   if (selectedRow < 0) {
-    alert('行を選択してください');
+    alert(t('table.selectRow'));
     return;
   }
 
   if (tableEditorData.rows.length <= 1) {
-    alert('最低1行は必要です');
+    alert(t('table.minRows'));
     return;
   }
 
@@ -4427,7 +4671,7 @@ function deleteRow() {
 function addColumnLeft() {
   const { selectedCol } = tableEditorData;
   if (selectedCol < 0) {
-    alert('列を選択してください');
+    alert(t('table.selectCol'));
     return;
   }
 
@@ -4443,7 +4687,7 @@ function addColumnLeft() {
 function addColumnRight() {
   const { selectedCol } = tableEditorData;
   if (selectedCol < 0) {
-    alert('列を選択してください');
+    alert(t('table.selectCol'));
     return;
   }
 
@@ -4459,12 +4703,12 @@ function addColumnRight() {
 function deleteColumn() {
   const { selectedCol } = tableEditorData;
   if (selectedCol < 0) {
-    alert('列を選択してください');
+    alert(t('table.selectCol'));
     return;
   }
 
   if (tableEditorData.headers.length <= 2) {
-    alert('最低2列は必要です');
+    alert(t('table.minCols'));
     return;
   }
 
@@ -4568,13 +4812,13 @@ function openTableEditorForNew() {
 function openTableEditorForEdit(editor) {
   const tableInfo = detectTableAtCursor(editor);
   if (!tableInfo) {
-    alert('カーソル位置に表が見つかりません');
+    alert(t('table.notFound'));
     return;
   }
 
   const parsedTable = parseMarkdownTable(tableInfo.markdown);
   if (!parsedTable) {
-    alert('表の形式が正しくありません');
+    alert(t('table.invalid'));
     return;
   }
 
@@ -4839,7 +5083,7 @@ function updatePresetConditionDisplay() {
   const tagsSpan = document.getElementById('preset-tags');
 
   // 検索文字列
-  searchTextSpan.textContent = editingPresetData.searchText || '(なし)';
+  searchTextSpan.textContent = editingPresetData.searchText || t('common.none');
 
   // タグフィルター
   const tagNames = [];
@@ -4848,13 +5092,13 @@ function updatePresetConditionDisplay() {
     if (state !== 'none') {
       const tag = tags.find(t => t.id === tagId);
       if (tag) {
-        const stateText = state === 'show' ? '表示' : '非表示';
+        const stateText = state === 'show' ? t('preset.show') : t('preset.hide');
         tagNames.push(`${tag.name}(${stateText})`);
       }
     }
   });
 
-  tagsSpan.textContent = tagNames.length > 0 ? tagNames.join(', ') : '(なし)';
+  tagsSpan.textContent = tagNames.length > 0 ? tagNames.join(', ') : t('common.none');
 }
 
 // プリセット編集ダイアログのイベントリスナーを設定
@@ -4889,12 +5133,12 @@ function savePreset() {
   const title = titleInput.value.trim();
 
   if (!title) {
-    alert('タイトルを入力してください（1-4文字）');
+    alert(t('preset.titleRequired'));
     return;
   }
 
   if (title.length > 4) {
-    alert('タイトルは4文字以内で入力してください');
+    alert(t('preset.titleTooLong'));
     return;
   }
 
@@ -4918,7 +5162,7 @@ function savePreset() {
 
 // プリセットを削除
 function deletePreset() {
-  if (!confirm('このプリセットを削除しますか？')) {
+  if (!confirm(t('preset.deleteConfirm'))) {
     return;
   }
 
