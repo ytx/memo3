@@ -1376,11 +1376,12 @@ ipcMain.handle('open-preview', async () => {
     autoHideMenuBar: true  // メニューバーを自動的に非表示（Windows/Linux用）
   });
 
-  previewWindow.loadFile('preview.html');
-
   previewWindow.on('closed', () => {
     previewWindow = null;
   });
+
+  // ページの読み込み完了を待ってから返す（直後に送る内容が取りこぼされないように）
+  await previewWindow.loadFile('preview.html');
 
   return { success: true };
 });
