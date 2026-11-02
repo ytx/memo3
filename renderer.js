@@ -903,9 +903,7 @@ function initEditor(tabId, containerId) {
 // 単語数とカウントの更新
 function updateWordCount() {
   const activeTab = tabManager.getActiveTab();
-  if (!activeTab || !editors[activeTab.id]) return;
-  
-  const content = editors[activeTab.id].getValue();
+  const content = (activeTab && editors[activeTab.id]) ? editors[activeTab.id].getValue() : '';
   const words = content.trim() ? content.trim().split(/\s+/).length : 0;
   const chars = content.length;
   
