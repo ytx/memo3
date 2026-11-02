@@ -1921,6 +1921,34 @@ function removeBulletPoints(editor) {
   });
 }
 
+// カーソル行を含む ``` コードブロックを検出する
+// 戻り値: { startRow, endRow, content } （startRow/endRow はフェンス行、content はフェンスを除いた中身）/ 見つからなければ null
+function detectCodeFenceAtCursor(editor) {
+  if (!editor) return null;
+  const session = editor.session;
+  const cursorRow = editor.getCursorPosition().row;
+  const total = session.getLength();
+  const isFence = (row) => /^\s*```/.test(session.getLine(row));
+
+  // 先頭から走査し、開始/終了フェンスの対を追ってカーソル行を含むブロックを探す
+  let openRow = -1;
+  for (let row = 0; row < total; row++) {
+    if (!isFence(row)) continue;
+    if (openRow === -1) {
+      openRow = row;
+    } else {
+      if (cursorRow >= openRow && cursorRow <= row) {
+        const lines = [];
+        for (let r = openRow + 1; r < row; r++) lines.push(session.getLine(r));
+        return { startRow: openRow, endRow: row, content: lines.join('\n') };
+      }
+      openRow = -1;
+    }
+    if (openRow !== -1 && cursorRow < openRow) break;
+  }
+  return null;
+}
+
 // 選択範囲（行単位）を ``` で囲む
 function wrapInCodeFence(editor) {
   if (!editor) return;
@@ -1964,6 +1992,7 @@ function showEditorContextMenu(event, tabId) {
   const selectedText = editor.getSelectedText();
   const cursorPosition = editor.getCursorPosition();
   const lineText = editor.session.getLine(cursorPosition.row);
+  const codeFenceAtCursor = detectCodeFenceAtCursor(editor);
   
   // URLを検出（簡単な正規表現）
   const urlRegex = /https?:\/\/[^\s]+/g;
@@ -2066,6 +2095,18 @@ function showEditorContextMenu(event, tabId) {
         hideEditorContextMenu();
       }
     },
+    ...(codeFenceAtCursor ? [{
+      text: t('ctx.copyCodeFence'),
+      action: async () => {
+        try {
+          await navigator.clipboard.writeText(codeFenceAtCursor.content);
+          showStatus(t('msg.codeFenceCopied'));
+        } catch (error) {
+          showStatus(t('msg.error', { error: error.message }));
+        }
+        hideEditorContextMenu();
+      }
+    }] : []),
     {
       text: t('ctx.paste'),
       action: async () => {

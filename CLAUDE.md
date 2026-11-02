@@ -255,6 +255,7 @@ This is an Electron-based memo application with ACE editor integration for markd
   - "箇条書き(-)にする": Add "- " prefix to each selected line (preserves leading whitespace)
   - "箇条書き(1)にする": Add "1. " prefix to each selected line (preserves leading whitespace)
   - "箇条書きをやめる": Remove "- ", "* ", or "1. " prefixes from selected lines
+  - "引用部分をコピー": Shown below "コピー" only when the cursor is inside (or on a fence line of) a ``` block; copies the block contents without the fences
   - "```で囲む": Wrap the selected lines (whole lines; current line if nothing selected) in a ``` code fence as a single undoable edit
   - **Tab Key Indent**: Press Tab on bullet list line to increase indentation (adds 2 spaces)
   - **Shift+Tab Outdent**: Press Shift+Tab on bullet list line to decrease indentation (removes 2 spaces)

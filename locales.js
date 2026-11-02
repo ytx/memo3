@@ -117,6 +117,7 @@
       'ctx.googleSearch': 'Googleで検索',
       'ctx.cut': '切り取り',
       'ctx.copy': 'コピー',
+      'ctx.copyCodeFence': '引用部分をコピー',
       'ctx.paste': '貼り付け',
       'ctx.find': '検索',
       'ctx.replace': '置換',
@@ -182,6 +183,7 @@
       'msg.deleteFailed': 'ファイルの削除に失敗しました',
       'msg.settingsSaved': '設定を保存しました',
       'msg.fileListRefreshed': 'ファイルリストを更新しました',
+      'msg.codeFenceCopied': '引用部分をコピーしました',
       'msg.languageChanged': '言語を日本語に切り替えました',
 
       // --- メニュー（メインプロセス） ---
@@ -317,6 +319,7 @@
       'ctx.googleSearch': 'Search on Google',
       'ctx.cut': 'Cut',
       'ctx.copy': 'Copy',
+      'ctx.copyCodeFence': 'Copy code block contents',
       'ctx.paste': 'Paste',
       'ctx.find': 'Find',
       'ctx.replace': 'Replace',
@@ -380,6 +383,7 @@
       'msg.deleteFailed': 'Failed to delete file',
       'msg.settingsSaved': 'Settings saved',
       'msg.fileListRefreshed': 'File list refreshed',
+      'msg.codeFenceCopied': 'Copied code block contents',
       'msg.languageChanged': 'Language switched to English',
 
       'menu.file': 'File',
