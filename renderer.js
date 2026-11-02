@@ -2509,6 +2509,47 @@ function updateKeybindingStatus() {
   document.getElementById('keybinding-name').textContent = t('status.keybinding', { name });
 }
 
+// 設定ダイアログ内のテーマサンプル（select の下に小さな読み取り専用エディタを表示）
+const themePreviewEditors = {};
+const THEME_PREVIEW_SAMPLE = [
+  '# 見出し Heading',
+  '本文 **太字** *斜体* `code` [link](https://example.com)',
+  '- 箇条書き item',
+  '```',
+  'const x = 1; // comment',
+  '```'
+].join('\n');
+
+function ensureThemePreviewEditor(key, containerId) {
+  if (themePreviewEditors[key]) return themePreviewEditors[key];
+  const editor = ace.edit(containerId);
+  editor.session.setMode('ace/mode/markdown');
+  editor.setValue(THEME_PREVIEW_SAMPLE, -1);
+  editor.setReadOnly(true);
+  editor.setHighlightActiveLine(false);
+  editor.setShowPrintMargin(false);
+  editor.renderer.setShowGutter(true);
+  editor.setOption('wrap', false);
+  editor.setFontSize(12);
+  editor.textInput.getElement().tabIndex = -1; // 設定画面のフォーカス順に入れない
+  themePreviewEditors[key] = editor;
+  return editor;
+}
+
+function updateThemePreview(key, theme) {
+  const editor = themePreviewEditors[key];
+  if (!editor || !theme) return;
+  editor.setTheme(theme);
+  editor.resize();
+}
+
+function refreshThemePreviews() {
+  ensureThemePreviewEditor('theme1', 'theme-preview-1');
+  ensureThemePreviewEditor('theme2', 'theme-preview-2');
+  updateThemePreview('theme1', document.getElementById('theme-select').value);
+  updateThemePreview('theme2', document.getElementById('theme-preset2').value);
+}
+
 // 設定ダイアログの表示
 async function showSettings() {
   const dialog = document.getElementById('settings-dialog');
@@ -2518,6 +2559,7 @@ async function showSettings() {
   document.getElementById('keybinding-select').value = settings.keybinding || '';
   document.getElementById('theme-select').value = settings.theme;
   document.getElementById('theme-preset2').value = settings.themePreset2;
+  refreshThemePreviews();
   document.getElementById('font-size').value = settings.fontSize;
   document.getElementById('line-height').value = settings.lineHeight;
   document.getElementById('word-wrap').checked = settings.wordWrap;
@@ -3216,6 +3258,8 @@ document.addEventListener('DOMContentLoaded', () => {
   
   // ボタンのイベント
   // document.getElementById('new-file-btn').addEventListener('click', createNewFile); // 削除済み
+  document.getElementById('theme-select').addEventListener('change', (e) => updateThemePreview('theme1', e.target.value));
+  document.getElementById('theme-preset2').addEventListener('change', (e) => updateThemePreview('theme2', e.target.value));
   document.getElementById('preview-btn').addEventListener('click', openPreview);
   document.getElementById('language-toggle-btn').addEventListener('click', toggleLanguage);
   document.getElementById('theme-toggle-btn').addEventListener('click', toggleTheme);

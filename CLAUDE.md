@@ -236,6 +236,7 @@ This is an Electron-based memo application with ACE editor integration for markd
 - **Dynamic App Theming**: App colors automatically match selected ACE editor theme
 - **CSS Variables**: Uses CSS custom properties for consistent theming
 - **Multiple Theme Support**: All 48 ACE themes from the kitchen-sink demo, grouped as Bright (19) and Dark (29); the list lives in `ACE_THEMES` in renderer.js
+- **Theme Sample Preview**: Each theme select in Settings has a small read-only ACE sample (markdown snippet) below it that re-renders in the selected theme on change, so the look can be judged before saving
 - **Bright/Dark Presets**: Theme 1 selects only Bright themes, Theme 2 only Dark themes; existing settings are normalized on startup (swapped if reversed, defaults GitHub / Monokai otherwise)
 - **Derived App Colors**: Seven themes have hand-tuned app color mappings; every other theme's app colors are derived at runtime from the theme CSS via a hidden probe element (background, gutter, keyword, comment colors)
 - **Quick Theme Toggle**: 🎨 button allows instant switching between two preset themes configured in settings

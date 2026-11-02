@@ -1292,6 +1292,15 @@ body {
   font-size: 14px;
 }
 
+/* テーマのサンプル表示（設定ダイアログ） */
+.theme-preview {
+  height: 112px;
+  margin-top: 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
 .settings-group select:focus,
 .settings-group input[type="number"]:focus,
 .settings-group input[type="text"]:focus {
