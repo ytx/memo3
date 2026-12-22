@@ -6,6 +6,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Application Name**: memo3
 - **Window Title**: memo3
 
+## Where to work (since 2026-12-22)
+
+Development happens on the Linux dev machine (cc1) in `~/git/memo3`. The Mac copy of this repo is no longer used.
+The shared procedure for Electron / Android / iPhone projects is in my_pve: `~/git/my_pve/docs/app-dev.md`.
+
+- **Run and check on cc1 (no real display)**: wrap commands that need a screen with `cc1-display run`, e.g.
+  `MEMO3_USER_DATA=test/.userdata MEMO3_WORKSPACE=test cc1-display run npm run dev`. Take a screenshot with
+  `cc1-display shot [n] work/shot.png` and read it. The user can open the screen from the Mac with `bin/cc1-screen` (my_pve).
+- **Install**: `npm ci` (the lock file includes the Linux optional dependencies). Keep the repo under the home directory; Electron does not start from `/tmp` on cc1.
+- **Check on a real Mac (IME, menus, look and feel)**: ask the user to run `bin/cc1-mac memo3 npm start` on the Mac (my_pve). It copies the current working tree, including uncommitted changes.
+- **Builds and releases cannot be done on cc1**: the macOS DMG needs macOS, and the Windows installer needs Wine (not installed on cc1). Do not run `npm run build`, `npm run build-all` or `./release.sh` here.
+- **Release**: commit and push first, then the user runs `bin/cc1-mac memo3 --release ./release.sh` on the Mac. `release.sh` bumps the version, commits, tags, builds for macOS and Windows, and uploads to the download site. The user pushes the commit and tag afterwards, then `git pull` here. Never run the release yourself.
+
 ## Commands
 
 ### Running the Application
